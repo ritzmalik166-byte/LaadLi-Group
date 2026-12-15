@@ -1,0 +1,25 @@
+# Laadli Group — static hosting rules (Apache / LiteSpeed, e.g. Hostinger)
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# Keep links to the previous website working
+RewriteRule ^index\.html$ / [R=301,L]
+RewriteRule ^about\.html$ /about/ [R=301,L]
+RewriteRule ^contact\.html$ /contact/ [R=301,L]
+RewriteRule ^careers\.html$ /careers/ [R=301,L]
+RewriteRule ^disclaimer\.html$ /disclaimer/ [R=301,L]
+RewriteRule ^privacy-policy\.html$ /privacy-policy/ [R=301,L]
+RewriteRule ^terms-of-use\.html$ /terms-of-use/ [R=301,L]
+RewriteRule ^laadli-govindvan\.html$ /projects/laadli-govindvan/ [R=301,L]
+RewriteRule ^laadli-shyamavan\.html$ /projects/laadli-shyamavan/ [R=301,L]
+</IfModule>
+
+<IfModule mod_expires.c>
+ExpiresActive On
+ExpiresByType image/webp "access plus 1 year"
+ExpiresByType video/mp4 "access plus 1 year"
+ExpiresByType font/woff2 "access plus 1 year"
+ExpiresByType text/css "access plus 1 year"
+ExpiresByType application/javascript "access plus 1 year"
+</IfModule>

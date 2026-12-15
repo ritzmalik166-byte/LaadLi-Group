@@ -1,0 +1,88 @@
+// Builds responsive WebP derivatives from assets-src/ into public/images/
+// and writes lib/images.json (dimensions + available widths) for <Picture>.
+// Run: npm run images
+import sharp from "sharp";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SRC = path.join(root, "assets-src");
+const OUT = path.join(root, "public", "images");
+const WIDTHS = [480, 800, 1200, 1600, 2400];
+
+// name → source file (+ optional crop as fractions of the source: left, top, width, height)
+const IMAGES = {
+  // Official Laadli Group assets
+  "radha-krishna": { src: "laadli/radha-krishna.png" },
+  "radha-krishna-kadamba": { src: "laadli/radha-krishna-kadamba.jpg" },
+  "peacock": { src: "laadli/peacock.jpg" },
+  "govindvan": { src: "laadli/govindvan-card.jpg", crop: [0, 0, 1, 0.8] },
+  "shyamavan": { src: "laadli/shyamavan-card.jpg", crop: [0, 0, 1, 0.8] },
+  "radhavan": { src: "laadli/radhavan-card.jpg", crop: [0, 0, 1, 0.8] },
+  "heights": { src: "laadli/heights-card.jpg", crop: [0, 0, 1, 0.86] },
+  "amenity-golf": { src: "laadli/amenity-golf.jpg" },
+  "amenity-gaushala": { src: "laadli/amenity-gaushala.jpg" },
+  "amenity-meditation": { src: "laadli/amenity-meditation.jpg" },
+  "amenity-gym": { src: "laadli/amenity-gym.jpg" },
+  "amenity-resort": { src: "laadli/amenity-resort.jpg" },
+  "amenity-pool": { src: "laadli/amenity-pool.jpg" },
+  "careers-team": { src: "laadli/careers-team.jpg" },
+  "careers-hero": { src: "laadli/careers-hero.jpg", crop: [0, 0, 1, 0.92] },
+  "media-hub": { src: "laadli/media-hub.jpg" },
+  "blog": { src: "laadli/blog.jpg" },
+  "township-aerial": { src: "laadli/township-aerial.jpg" },
+  "masterplan": { src: "laadli/masterplan.jpg", crop: [0, 0, 1, 0.94] },
+  "signing": { src: "laadli/signing.jpg", crop: [0, 0, 1, 0.92] },
+  // Photographs from Wikimedia Commons (credits in lib/credits.ts)
+  "vishram-ghat": { src: "commons/vishram-ghat.jpg" },
+  "keshi-ghat": { src: "commons/keshi-ghat.jpg" },
+  "yamuna-dusk": { src: "commons/yamuna-dusk.jpg" },
+  "prem-mandir": { src: "commons/prem-mandir.jpg", crop: [0.3, 0.06, 0.7, 0.86] },
+  "banke-bihari-temple": { src: "commons/banke-bihari-temple.jpg", crop: [0, 0, 1, 0.9] },
+  "janmasthan-mathura": { src: "commons/janmasthan-mathura.jpg", crop: [0.08, 0.1, 0.84, 0.62] },
+  "kusum-sarovar-chhatris": { src: "commons/kusum-sarovar-chhatris.jpg" },
+  "kusum-sarovar-pavilion": { src: "commons/kusum-sarovar-pavilion.jpg" },
+  "madan-mohan-temple": { src: "commons/madan-mohan-temple.jpg" },
+  "radharani-temple-barsana": { src: "commons/radharani-temple-barsana.jpg", crop: [0, 0, 1, 0.8] },
+  "garlands": { src: "commons/garland-sellers.jpg", crop: [0.1, 0.42, 0.9, 0.58] },
+  "kadamba": { src: "commons/kadamba.jpg" },
+  "phool-bangla": { src: "commons/phool-bangla.jpg" },
+};
+
+fs.mkdirSync(OUT, { recursive: true });
+const manifest = {};
+
+for (const [name, cfg] of Object.entries(IMAGES)) {
+  const file = path.join(SRC, cfg.src);
+  let base = sharp(file).rotate();
+  const meta = await base.metadata();
+  let w = meta.width, h = meta.height;
+  if (cfg.crop) {
+    const [l, t, cw, ch] = cfg.crop;
+    const region = { left: Math.round(l * w), top: Math.round(t * h), width: Math.round(cw * w), height: Math.round(ch * h) };
+    base = sharp(await base.extract(region).toBuffer());
+    w = region.width; h = region.height;
+  }
+  const buf = await base.toBuffer();
+  const widths = WIDTHS.filter((x) => x < w);
+  if (w <= 2400) widths.push(w); // include the native width when it is not oversized
+  for (const x of widths) {
+    await sharp(buf).resize({ width: x }).webp({ quality: x >= 1600 ? 72 : 76, effort: 5 }).toFile(path.join(OUT, `${name}-${x}.webp`));
+  }
+  const { dominant } = await sharp(buf).stats();
+  const hex = "#" + [dominant.r, dominant.g, dominant.b].map((v) => v.toString(16).padStart(2, "0")).join("");
+  manifest[name] = { w, h, widths, color: hex };
+  console.log(name, `${w}x${h}`, widths.join(","));
+}
+
+// Logo emblem (cropped from the official lockup) + social share image
+const logo = path.join(SRC, "laadli/logo.png");
+const emblem = await sharp(logo).extract({ left: 316, top: 0, width: 268, height: 268 }).toBuffer();
+await sharp(emblem).resize({ width: 256 }).webp({ quality: 90 }).toFile(path.join(OUT, "emblem.webp"));
+await sharp(emblem).resize({ width: 512 }).png().toFile(path.join(root, "app", "icon.png"));
+await sharp(emblem).resize({ width: 180, height: 180, fit: "contain", background: "#0e2240" }).flatten({ background: "#0e2240" }).png().toFile(path.join(root, "app", "apple-icon.png"));
+await sharp(path.join(root, "public/video/radha-krishna-poster.webp")).resize(1200, 630, { fit: "cover" }).jpeg({ quality: 82 }).toFile(path.join(root, "public", "og.jpg"));
+
+fs.writeFileSync(path.join(root, "lib", "images.json"), JSON.stringify(manifest, null, 2) + "\n");
+console.log("done:", Object.keys(manifest).length, "images");
