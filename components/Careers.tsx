@@ -4,7 +4,8 @@ import { useCallback, useMemo, useState } from "react";
 import Link from "next/link";
 import Dialog from "./Dialog";
 import Select from "./Select";
-import { ArrowRight, Check, Chevron, Search } from "./Icons";
+
+import { ArrowRight, Check, Search } from "./Icons";
 import { experienceOptions, jobs } from "@/lib/content";
 import { site } from "@/lib/site";
 
@@ -77,57 +78,70 @@ export default function Careers() {
     setErrors((x) => ({ ...x, resume: "" }));
   };
 
+  const depts = [ALL_DEPTS, ...uniq(jobs.map((j) => j.dept))];
+  const locs = [ALL_LOCS, ...uniq(jobs.flatMap((j) => j.location))];
+  const viewing = jobs.find((j) => j.title === openJob);
+
   return (
     <>
-      <div className="jobs-tools" data-reveal>
-        <label className="field">
-          <span className="field-label">Search</span>
-          <span className="search-input"><Search /><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search by role or keyword" /></span>
+      <div className="jb-tools">
+        <label className="jb-search">
+          <Search />
+          <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search roles, teams or cities" aria-label="Search openings" />
         </label>
-        <Select label="Department" options={[ALL_DEPTS, ...uniq(jobs.map((j) => j.dept))]} value={dept} onChange={setDept} />
-        <Select label="Location" options={[ALL_LOCS, ...uniq(jobs.flatMap((j) => j.location))]} value={loc} onChange={setLoc} />
+        <div className="jb-chips" role="group" aria-label="Department">
+          {depts.map((d) => (<button key={d} type="button" aria-pressed={dept === d} onClick={() => setDept(d)}>{d === ALL_DEPTS ? "All teams" : d}<b>{d === ALL_DEPTS ? jobs.length : jobs.filter((j) => j.dept === d).length}</b></button>))}
+        </div>
+        <div className="jb-chips" role="group" aria-label="Location">
+          {locs.map((l) => (<button key={l} type="button" aria-pressed={loc === l} onClick={() => setLoc(l)}>{l === ALL_LOCS ? "Everywhere" : l}</button>))}
+        </div>
       </div>
-      <p className="jobs-count" aria-live="polite">Showing <b>{list.length}</b> of <b>{jobs.length}</b> open roles</p>
+      <p className="jb-count" aria-live="polite">Showing <b>{list.length}</b> of <b>{jobs.length}</b> open roles</p>
 
-      <div>
-        {list.map((j) => {
-          const open = openJob === j.title;
-          return (
-            <article className={`job${open ? " is-open" : ""}`} key={j.title}>
-              <button type="button" className="job-head" aria-expanded={open} onClick={() => setOpenJob(open ? null : j.title)}>
-                <span>
-                  <h3>{j.title}</h3>
-                  <span className="job-meta">
-                    <span>{j.dept}</span><span>{j.location.join(" / ")}</span><span>{j.experience}</span><span>{j.salary}</span><span>{j.type}</span>
-                  </span>
-                </span>
-                <span className="job-toggle" aria-hidden><Chevron /></span>
-              </button>
-              <div className="job-body" inert={!open}>
-                <div>
-                  <div className="job-inner">
-                    <p>{j.summary}</p>
-                    <h4>Key Responsibilities</h4>
-                    <ul>{j.duties.map((x) => (<li key={x}>{x}</li>))}</ul>
-                    <h4>Requirements</h4>
-                    <ul>{j.needs.map((x) => (<li key={x}>{x}</li>))}</ul>
-                    <button type="button" className="btn btn--ink" onClick={() => apply(j.title)}>Apply Now <ArrowRight size={16} /></button>
-                  </div>
-                </div>
-              </div>
-            </article>
-          );
-        })}
-        {list.length === 0 && (
-          <p className="jobs-empty">No roles match your search right now. You can still <button type="button" className="text-link" onClick={() => apply("General Application")}>send us your resume</button> and we&rsquo;ll reach out when a suitable role opens.</p>
+      <ul className="jb-grid">
+        {list.map((j, n) => (
+          <li key={j.title}>
+            <button type="button" className="jb-card" onClick={() => setOpenJob(j.title)}>
+              <span className="jb-card-top"><span className="jb-dept">{j.dept}</span><span className="jb-n">{String(n + 1).padStart(2, "0")}</span></span>
+              <h3>{j.title}</h3>
+              <p>{j.summary}</p>
+              <span className="jb-tags"><span>{j.location.join(" · ")}</span><span>{j.experience}</span><span>{j.type}</span></span>
+              <span className="jb-foot"><span>{j.salary}</span><span className="jb-go">View role <ArrowRight size={15} /></span></span>
+            </button>
+          </li>
+        ))}
+        <li>
+          <button type="button" className="jb-card jb-card--open" onClick={() => apply("General Application")}>
+            <span className="jb-card-top"><span className="jb-dept">Any team</span></span>
+            <h3>Don&rsquo;t see the right role?</h3>
+            <p>Share your resume anyway — we&rsquo;re happy to keep your details on file for future opportunities.</p>
+            <span className="jb-foot"><span /><span className="jb-go">Submit Your Resume <ArrowRight size={15} /></span></span>
+          </button>
+        </li>
+      </ul>
+      {list.length === 0 && (
+        <p className="jobs-empty">No roles match your search right now. You can still <button type="button" className="text-link" onClick={() => apply("General Application")}>send us your resume</button> and we&rsquo;ll reach out when a suitable role opens.</p>
+      )}
+
+      <Dialog open={!!viewing && !applying} onClose={() => setOpenJob(null)} labelledBy="job-title" wide>
+        {viewing && (
+          <div className="jb-detail">
+            <p className="eyebrow">{viewing.dept} · {viewing.type}</p>
+            <h2 className="dialog-title" id="job-title">{viewing.title}</h2>
+            <dl className="jb-facts">
+              <div><dt>Location</dt><dd>{viewing.location.join(" / ")}</dd></div>
+              <div><dt>Experience</dt><dd>{viewing.experience}</dd></div>
+              <div><dt>Salary</dt><dd>{viewing.salary}</dd></div>
+            </dl>
+            <p>{viewing.summary}</p>
+            <div className="jb-lists">
+              <div><h4>Key Responsibilities</h4><ul>{viewing.duties.map((x) => (<li key={x}><Check size={15} /> {x}</li>))}</ul></div>
+              <div><h4>Requirements</h4><ul>{viewing.needs.map((x) => (<li key={x}><Check size={15} /> {x}</li>))}</ul></div>
+            </div>
+            <button type="button" className="btn btn--gold" onClick={() => { const t = viewing.title; setOpenJob(null); apply(t); }}>Apply Now <ArrowRight size={16} /></button>
+          </div>
         )}
-      </div>
-
-      <div className="contact-card" style={{ marginTop: 56 }} data-reveal>
-        <h3 className="subtitle">Don&rsquo;t see the right role?</h3>
-        <p>Share your resume anyway — we&rsquo;re happy to keep your details on file for future opportunities.</p>
-        <button type="button" className="btn btn--outline" onClick={() => apply("General Application")}>Submit Your Resume <ArrowRight size={16} /></button>
-      </div>
+      </Dialog>
 
       <Dialog open={applying} onClose={close} labelledBy="apply-title" wide>
         <p className="eyebrow">Apply Now</p>

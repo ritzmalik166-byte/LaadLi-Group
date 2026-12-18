@@ -16,19 +16,21 @@ export const site = {
     careers: "careers@laadligroup.in",
     hr: "hr@laadligroup.com",
   },
-  hrPhone: { display: "0867-944-193", href: "tel:0867944193" },
+  hrPhone: { display: "+91 8247-361-928", href: "tel:+918247361928" },
   // Enquiry forms post here (same handler as the existing website).
   formEndpoint: "https://formsubmit.co/ajax/info@laadligroup.com",
   offices: {
     corporate: {
       title: "Corporate Office",
-      lines: ["Laadli Group,", "Near Omaxe Eternity, Omaxe–Chandrodaya Temple Road,", "Vrindavan, Mathura, Uttar Pradesh – 281121"],
+      lines: ["Laadli Group Infra Pvt. Ltd.,", "Near Omaxe Eternity,", "Vrindavan, Uttar Pradesh – 281121"],
       map: "https://maps.app.goo.gl/hM65YTwyVA24okzZ6",
+      embed: "https://maps.google.com/maps?q=27.5724625,77.6505469&z=16&output=embed",
     },
     noida: {
       title: "Noida Office",
       lines: ["2B, Tapasya Corp Heights,", "Noida–Greater Noida Expressway, Sector 126,", "Noida, Uttar Pradesh – 201313"],
       map: "https://www.google.com/maps/search/?api=1&query=Tapasya+Corp+Heights+Sector+126+Noida+201313",
+      embed: "https://maps.google.com/maps?q=Tapasya+Corp+Heights,+Sector+126,+Noida+201313&z=16&output=embed",
     },
   },
   social: {

@@ -1,12 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ENTER_EVENT, isGated } from "./Gateway";
-import { splitWords } from "./Motion";
-import { ArrowRight } from "./Icons";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -65,18 +62,11 @@ export default function Hero() {
     }, { threshold: 0.01 });
 
     const ctx = gsap.context(() => {
-      const title = el.querySelector<HTMLElement>(".hero-title");
-      if (title) { splitWords(title); gsap.set(title, { opacity: 1 }); }
-
       // Entrance: the camera settles, the words rise from behind a mask line by line.
       const intro = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
       intro
         .fromTo(".hero-media", { scale: 1.14 }, { scale: 1, duration: 3.2, ease: "power2.out" }, 0)
         .fromTo(".hero-veil", { opacity: 1 }, { opacity: 0, duration: 1.6, ease: "power1.out" }, 0)
-        .fromTo(".hero-kicker", { opacity: 0, letterSpacing: "0.9em" }, { opacity: 1, letterSpacing: "0.42em", duration: 1.8 }, 0.5)
-        .fromTo(".hero-title .wi", { yPercent: 120, rotate: 4 }, { yPercent: 0, rotate: 0, duration: 1.5, stagger: 0.08 }, 0.7)
-        .fromTo(".hero-rule", { scaleX: 0 }, { scaleX: 1, duration: 1.4, ease: "power3.inOut" }, 1.2)
-        .fromTo(".hero-copy, .hero-actions", { opacity: 0, y: 18, filter: "blur(6px)" }, { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.3, stagger: 0.14 }, 1.4)
         .fromTo(".hero-hud > *", { opacity: 0 }, { opacity: 1, duration: 1.2, stagger: 0.1 }, 1.8);
 
       const start = (delay: number) => { play(); if (reduce) intro.progress(1); else intro.delay(delay).play(); };
@@ -92,13 +82,12 @@ export default function Hero() {
       const mm = gsap.matchMedia();
       mm.add({ wide: "(min-width: 820px)", narrow: "(max-width: 819px)" }, (c) => {
         const wide = c.conditions?.wide;
-        const arch = wide ? "inset(9% 24% 0% 24% round 46vw 46vw 0px 0px)" : "inset(14% 7% 0% 7% round 60vw 60vw 0px 0px)";
+        const arch = wide ? "inset(9% 24% 0% 24% round 32px 32px 32px 32px)" : "inset(14% 7% 0% 7% round 24px 24px 24px 24px)";
         const tl = gsap.timeline({
           defaults: { ease: "none" },
           scrollTrigger: { trigger: el, start: "top top", end: "+=90%", scrub: 0.6, pin: true, anticipatePin: 1 },
         });
         tl.fromTo(".hero-frame", { clipPath: "inset(0% 0% 0% 0% round 0px 0px 0px 0px)" }, { clipPath: arch, duration: 1 }, 0)
-                    .to(".hero-content", { yPercent: -18, opacity: 0, duration: 0.45 }, 0)
           .to(".hero-hud", { opacity: 0, duration: 0.25 }, 0)
           .fromTo(".hero-after", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45 }, 0.5);
       });
@@ -129,16 +118,7 @@ export default function Hero() {
       <div className="hero-veil" aria-hidden />
       <audio ref={audio} src="/video/radha-krishna-audio.m4a" loop preload="none" />
 
-      <div className="hero-content container">
-        <p className="hero-kicker">Laadli Group · Vrindavan</p>
-        <h1 className="hero-title">Where Every Dream Finds <em>Divine Grace.</em></h1>
-        <span className="hero-rule" aria-hidden />
-        <p className="hero-copy">In the sacred land of Shri Radha Krishna, we create more than homes. We create spaces inspired by devotion, peace, and the timeless beauty of Vrindavan.</p>
-        <div className="hero-actions btn-row">
-          <Link href="/projects/" className="btn btn--gold">Explore Our Projects <ArrowRight size={16} /></Link>
-          <Link href="/about/" className="btn btn--ghost">Discover Our Story</Link>
-        </div>
-      </div>
+      <h1 className="sr-only">Laadli Group — Where Every Dream Finds Divine Grace</h1>
 
       <div className="hero-after" aria-hidden>
         <p className="hero-after-deva" lang="hi">राधे राधे</p>

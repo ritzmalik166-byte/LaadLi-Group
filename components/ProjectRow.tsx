@@ -10,7 +10,7 @@ import type { Project } from "@/lib/projects";
  * data-stack in Motion), each new one sliding over the last.
  */
 export default function ProjectRow({ project, index, total }: { project: Project; index: number; total?: number }) {
-  const href = project.detail ? `/projects/${project.slug}/` : null;
+  const href = `/projects/${project.slug}/`;
   const media = (
     <>
       <Picture name={project.image} alt={`${project.name} — ${project.category}, ${project.location}`} sizes="(min-width: 1024px) 58vw, 92vw" />

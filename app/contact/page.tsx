@@ -1,85 +1,104 @@
 import type { Metadata } from "next";
-import PageHero from "@/components/PageHero";
-import ContactForm from "@/components/ContactForm";
-import { Check, Mail, Phone, Pin, ArrowUpRight } from "@/components/Icons";
+import Link from "next/link";
+import Picture from "@/components/Picture";
+import ViewingForm, { OfficeMap } from "@/components/ViewingForm";
+import { CopyLine } from "@/components/CareersParts";
+import { ArrowRight, Check, Mail, Phone, WhatsApp } from "@/components/Icons";
 import { site } from "@/lib/site";
+import "../projects/project.css";
+import "../careers/careers.css";
+import "./contact.css";
 
 export const metadata: Metadata = {
-  title: "Contact — Let's Build Your Dream Together",
-  description: "Schedule a private viewing or request a callback from Laadli Group. Call +91 703-703-0598 or visit our offices in Vrindavan and Noida.",
+  title: "Contact — Schedule a Private Viewing",
+  description: "Schedule a private viewing or reach Laadli Group sales, support and careers. Call +91 703-703-0598 or visit our offices in Vrindavan and Noida.",
   alternates: { canonical: "/contact/" },
 };
 
 export default function ContactPage() {
   const { corporate, noida } = site.offices;
   return (
-    <>
-      <PageHero
-        image="township-aerial"
-        alt="Aerial view of a Laadli Group community in Vrindavan at dusk"
-        eyebrow="Connect With Us"
-        title={<>Let&rsquo;s Build Your Dream <em>Together.</em></>}
-        lead="हरे कृष्ण · हरे राम"
-        crumbs={[{ label: "Contact" }]}
-        note="Artist's impression"
-      />
+    <div className="ct">
+      {/* Opening: picture with three one-tap ways to reach us */}
+      <header className="ct-open">
+        <div className="cr-open-media"><Picture name="contact-hero" alt="Aerial view of a Laadli Group community in Vrindavan at dusk" sizes="100vw" priority /></div>
+        <div className="container ct-open-inner">
+          <nav className="pj-crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><span aria-current="page">Contact</span></nav>
+          <p className="ct-deva" lang="hi">हरे कृष्ण · हरे राम</p>
+          <h1>Let&rsquo;s Begin <em>Your Journey Home.</em></h1>
+          <div className="ct-quick">
+            <a href={site.phone.href}><Phone size={20} /><span><small>Call sales</small>{site.phone.display}</span></a>
+            <a href={site.whatsapp} target="_blank" rel="noopener noreferrer"><WhatsApp size={20} /><span><small>WhatsApp</small>Chat with us</span></a>
+            <a href="#viewing"><ArrowRight size={20} /><span><small>Site visit</small>Book a viewing</span></a>
+          </div>
+        </div>
+        <span className="pj-note">Artist&rsquo;s impression</span>
+      </header>
 
-      <section className="section" id="enquire">
-        <div className="container contact-grid">
-          <div className="split-text">
-            <p className="eyebrow" data-reveal>Get in Touch</p>
-            <h2 className="title" data-split>We&rsquo;re Here <em>to Help.</em></h2>
-            <p className="lead" data-reveal>Whether you&rsquo;re looking for your dream home, an investment opportunity, or simply want to explore what Vrindavan&rsquo;s spiritual real estate has to offer — we&rsquo;re here to help.</p>
-            <ul className="ticks" data-stagger style={{ marginTop: 34 }}>
-              <li><Check /> <span>Response within 24 hours</span></li>
-              <li><Check /> <span>Dedicated Relationship Manager</span></li>
-              <li><Check /> <span>Personalized Property Tours</span></li>
+      {/* Booking */}
+      <section className="ct-book" id="viewing">
+        <div className="container ct-book-grid">
+          <div className="ct-book-intro">
+            <p className="pj-kicker">Connect With Us</p>
+            <h2 className="pj-h2">Schedule a <em>Private Viewing.</em></h2>
+            <p className="pj-intro">Whether you&rsquo;re looking for your dream home, an investment opportunity, or simply want to explore what Vrindavan&rsquo;s spiritual real estate has to offer — share your details and our team will get back to you.</p>
+            <ul className="ct-promises">
+              <li><Check size={16} /> Response within 24 hours</li>
+              <li><Check size={16} /> Dedicated Relationship Manager</li>
+              <li><Check size={16} /> Personalised property tours</li>
             </ul>
           </div>
-          <div className="contact-card" data-reveal>
-            <h2 className="subtitle">Schedule a Private Viewing</h2>
-            <p>Fill in your details and we&rsquo;ll get back to you shortly.</p>
-            <ContactForm />
+          <ViewingForm />
+        </div>
+      </section>
+
+      {/* Desks */}
+      <section className="cr-sec cr-sec--night">
+        <div className="container">
+          <div className="pj-head">
+            <p className="pj-kicker">Reach Out</p>
+            <h2 className="pj-h2">The Right Desk, <em>Right Away.</em></h2>
+          </div>
+          <div className="ct-desks">
+            <article className="ct-desk ct-desk--lead">
+              <Phone size={22} />
+              <h3>Sales Enquiries</h3>
+              <CopyLine label="Phone" value={site.phone.display} href={site.phone.href} />
+              <CopyLine label="Email" value={site.email.sales} href={`mailto:${site.email.sales}`} />
+              <p className="ct-hours"><span className="pj-dot" /> {site.hours}</p>
+            </article>
+            <article className="ct-desk">
+              <ArrowRight size={22} />
+              <h3>Site Visits</h3>
+              <p>Visit our projects in Vrindavan with a dedicated Relationship Manager. Personalised property tours can be booked using the form above.</p>
+              <a href="#viewing" className="ct-link">Book a site visit <ArrowRight size={15} /></a>
+            </article>
+            <article className="ct-desk">
+              <Mail size={22} />
+              <h3>Customer Support</h3>
+              <CopyLine label="Email" value={site.email.info} href={`mailto:${site.email.info}`} />
+            </article>
+            <article className="ct-desk">
+              <Mail size={22} />
+              <h3>Careers</h3>
+              <CopyLine label="Email" value={site.email.hr} href={`mailto:${site.email.hr}`} />
+              <CopyLine label="Phone" value={site.hrPhone.display} href={site.hrPhone.href} />
+              <Link href="/careers/#openings" className="ct-link">View current openings <ArrowRight size={15} /></Link>
+            </article>
           </div>
         </div>
       </section>
 
-      <section className="section section--parchment section--tight">
+      {/* Offices */}
+      <section className="cr-sec cr-sec--parchment">
         <div className="container">
-          <p className="eyebrow" data-reveal>Reach Out</p>
-          <h2 className="title" data-split style={{ marginBottom: "clamp(36px, 5vw, 64px)" }}>We&rsquo;re Here <em>For You.</em></h2>
-          <div className="reach reach--4" data-stagger>
-            <a href={corporate.map} target="_blank" rel="noopener noreferrer">
-              <Pin size={22} /><h3>Visit</h3><p>Vrindavan, Mathura District, Uttar Pradesh</p><small>View on map <ArrowUpRight size={13} /></small>
-            </a>
-            <a href={site.phone.href}>
-              <Phone size={22} /><h3>Call</h3><p>{site.phone.display}</p><small>{site.hours}</small>
-            </a>
-            <a href={`mailto:${site.email.info}`}>
-              <Mail size={22} /><h3>Email</h3><p>{site.email.info}</p><small>Sales: {site.email.sales}</small>
-            </a>
-            <a href={`mailto:${site.email.hr}`}>
-              <Mail size={22} /><h3>Careers</h3><p>{site.email.hr}</p><small>HR desk</small>
-            </a>
+          <div className="pj-head">
+            <p className="pj-kicker">Our Location</p>
+            <h2 className="pj-h2">Find Us <em>Here.</em></h2>
           </div>
+          <OfficeMap offices={[corporate, noida]} />
         </div>
       </section>
-
-      <section className="section section--midnight">
-        <div className="container">
-          <p className="eyebrow" data-reveal>Our Location</p>
-          <h2 className="title" data-split style={{ marginBottom: "clamp(36px, 5vw, 64px)" }}>Find Us <em>Here.</em></h2>
-          <div className="offices" data-stagger>
-            {[corporate, noida].map((o) => (
-              <div className="office" key={o.title}>
-                <h3>{o.title}</h3>
-                <address>{o.lines.map((l) => (<span key={l}>{l}<br /></span>))}</address>
-                <a href={o.map} target="_blank" rel="noopener noreferrer" className="link-arrow">View on Map <ArrowUpRight size={16} /></a>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-    </>
+    </div>
   );
 }

@@ -1,22 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import PageHero from "@/components/PageHero";
 import Picture from "@/components/Picture";
-import Closing from "@/components/Closing";
 import { EnquireButton } from "@/components/Enquiry";
-import { ArrowRight, Check, WhatsApp, Phone } from "@/components/Icons";
-import { detailedProjects, projects } from "@/lib/projects";
+import { ArrowRight, ArrowUpRight, Chevron, Phone, Pin, WhatsApp } from "@/components/Icons";
+import { projects, type Project, type Distance } from "@/lib/projects";
 import { site } from "@/lib/site";
+import manifest from "@/lib/images.json";
+import type { ImageName } from "@/components/Picture";
+
+/** Largest built width of an image, for the full-size master plan link. */
+const planWidth = (n: ImageName) => Math.max(...manifest[n].widths);
+import "../project.css";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return detailedProjects.map((p) => ({ slug: p.slug }));
+  return projects.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const p = detailedProjects.find((x) => x.slug === slug);
+  const p = projects.find((x) => x.slug === slug);
   if (!p) return {};
   return {
     title: `${p.name} — ${p.category}, ${p.location}`,
@@ -25,165 +29,124 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   };
 }
 
+const pad = (n: number) => String(n + 1).padStart(2, "0");
+
+/** Group travel times so the route reads as stops: "5 min — A · B · C". */
+function byTime(list: Distance[]) {
+  const out: { time: string; places: string[] }[] = [];
+  for (const d of list) {
+    const last = out[out.length - 1];
+    if (last && last.time === d.time) last.places.push(d.place);
+    else out.push({ time: d.time, places: [d.place] });
+  }
+  return out;
+}
+
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const p = detailedProjects.find((x) => x.slug === slug);
-  if (!p || !p.detail) notFound();
+  const p = projects.find((x) => x.slug === slug);
+  if (!p) notFound();
+  const others = projects.filter((x) => x.slug !== p.slug);
   const d = p.detail;
-  const others = projects.filter((x) => x.slug !== p.slug && x.detail);
+
+  const tabs = d
+    ? [
+        ["overview", "Overview"], ["highlights", "Highlights"], ["amenities", "Amenities"],
+        ["plan", "Master Plan"], ["location", "Location"], ["gallery", "Gallery"], ["faqs", "FAQs"],
+      ]
+    : [];
 
   return (
-    <>
-      <PageHero
-        image={p.image}
-        alt={`The entrance gateway of ${p.name}`}
-        eyebrow={`Our Projects · ${p.category}`}
-        title={p.name}
-        lead={p.location}
-        crumbs={[{ label: "Our Projects", href: "/projects/" }, { label: p.name }]}
-        note="Artist's impression"
-        position="50% 60%"
-      >
-        <EnquireButton project={p.name}>Enquire Now <ArrowRight size={16} /></EnquireButton>
-        <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--light"><WhatsApp size={18} /> WhatsApp Us</a>
-      </PageHero>
-
-      <section className="section">
-        <div className="container split">
-          <div className="split-text">
-            <p className="eyebrow" data-reveal>Overview</p>
-            <h2 className="title" data-split>{d.overviewTitle}</h2>
-            {d.overview.map((t, i) => (<p className={i === 0 ? "lead" : "body"} data-reveal key={i}>{t}</p>))}
-            <ul className="proj-facts" data-reveal>{p.facts.map((f) => (<li key={f}>{f}</li>))}</ul>
+    <div className="pj">
+      {/* ── Opening: name set large, picture as a card, facts as a ledger ── */}
+      <header className="pj-open">
+        <div className="pj-open-bg" aria-hidden>{p.devanagari ?? p.name}</div>
+        <div className="container pj-open-grid">
+          <div className="pj-open-text">
+            <nav className="pj-crumbs" aria-label="Breadcrumb">
+              <Link href="/">Home</Link><span>/</span><Link href="/projects/">Our Projects</Link><span>/</span><span aria-current="page">{p.name}</span>
+            </nav>
+            <p className="pj-tag"><span className="pj-dot" />{d ? `${d.keyFacts.find((f) => f.label === "Status")?.value ?? "Residential Plots"} · ${p.location.split(",")[0]}` : p.status ?? p.category}</p>
+            <h1 className="pj-name">{p.name.replace("Laadli ", "")}<small>Laadli</small></h1>
+            <p className="pj-headline">{d?.headline ?? p.summary}</p>
+            <p className="pj-address"><Pin size={16} /> {d?.address ?? p.location}</p>
+            <div className="btn-row">
+              <EnquireButton project={p.name}>{p.status === "Coming Soon" ? "Register Interest" : "Book a Site Visit"} <ArrowRight size={16} /></EnquireButton>
+              <EnquireButton project={p.name} className="btn btn--outline">{d ? "Download Brochure" : "Enquire Now"}</EnquireButton>
+            </div>
           </div>
-          <figure className="split-media">
-            <div className="frame" data-clip="side"><Picture name={d.context.image} alt={d.context.caption} sizes="(min-width: 1024px) 44vw, 92vw" /></div>
-            <figcaption className="caption">{d.context.caption} {d.context.credit}.</figcaption>
+          <div className="pj-open-side">
+            <p>{p.summary}</p>
+            <a href="#overview" className="pj-open-down" aria-label="Scroll to overview"><span /></a>
+          </div>
+        </div>
+        <div className="container">
+          <figure className="pj-pano pj-zoom">
+            <Picture name={d?.hero ?? p.image} alt={`Entrance gateway of ${p.name}, artist's impression`} sizes="(min-width: 1400px) 1360px, 96vw" priority />
+            <figcaption>Artist&rsquo;s impression</figcaption>
           </figure>
+          <dl className="pj-ledger">
+            {(d?.keyFacts ?? [
+              { label: "Location", value: p.location },
+              { label: "Project Type", value: p.category },
+              { label: "Status", value: p.status ?? "Enquire for details" },
+              { label: "Developer", value: "Laadli Group, since 2010" },
+            ]).map((f) => (<div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>))}
+          </dl>
         </div>
-      </section>
+      </header>
 
-      <section className="section section--night">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow" data-reveal>Why {p.name}</p>
-              <h2 className="title" data-split>{d.highlightsTitle}</h2>
-            </div>
-          </div>
-          <ul className="grid grid--4" data-stagger>
-            {d.highlights.map((h, i) => (
-              <li key={h.title}>
-                <span className="cell-index">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="cell-title">{h.title}</h3>
-                <p className="cell-text">{h.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="section section--parchment">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow" data-reveal>Configurations</p>
-              <h2 className="title" data-split>Choose Your <em>Plot Size.</em></h2>
-            </div>
-          </div>
-          <ul className="grid grid--3" data-stagger>
-            {d.plots.map((pl) => (
-              <li key={pl.name}>
-                <p className="cell-meta">{pl.tier}</p>
-                <h3 className="cell-title">{pl.name}</h3>
-                <p className="cell-size">{pl.size}</p>
-                <p className="cell-text">{pl.text}</p>
-              </li>
-            ))}
-          </ul>
-          <p className="note" data-reveal>{d.plotNote}</p>
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow" data-reveal>Lifestyle</p>
-              <h2 className="title" data-split>Resort-Style <em>Township Living.</em></h2>
-            </div>
-          </div>
-          <ul className="grid grid--4" data-stagger>
-            {d.lifestyle.map((l, i) => (
-              <li key={l.title}>
-                <span className="cell-index">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="cell-title">{l.title}</h3>
-                <p className="cell-text">{l.text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="section section--midnight">
-        <div className="container split split--top">
-          <div className="split-text">
-            <p className="eyebrow" data-reveal>Location</p>
-            <h2 className="title" data-split>Where Devotion Meets <em>Convenience.</em></h2>
-            <p className="lead" data-reveal>{p.location}</p>
-          </div>
-          <ul className="ticks" data-stagger>
-            {d.location.map((l) => (<li key={l}><Check /> <span>{l}</span></li>))}
-          </ul>
-        </div>
-      </section>
-
-      <section className="section section--parchment">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow" data-reveal>Gallery</p>
-              <h2 className="title" data-split>A Glimpse of <em>{p.name}.</em></h2>
-            </div>
-            <p className="lead" data-reveal>A render of the {p.name} gateway, with representative Laadli township views.</p>
-          </div>
-          <div className="gallery">
-            <div className="frame" data-clip="rise"><Picture name={p.image} alt={`${p.name} entrance gateway`} sizes="(min-width: 800px) 60vw, 92vw" /><span className="frame-note">Artist&rsquo;s impression</span></div>
-            <div className="frame" data-clip="rise"><Picture name="masterplan" alt="Township layout seen from above" sizes="(min-width: 800px) 36vw, 92vw" /><span className="frame-note">Artist&rsquo;s impression</span></div>
-            <div className="frame" data-clip="rise"><Picture name="township-aerial" alt="Township avenues and central greens at dusk" sizes="(min-width: 800px) 36vw, 92vw" /><span className="frame-note">Artist&rsquo;s impression</span></div>
-          </div>
-        </div>
-      </section>
-
-      {others.length > 0 && (
-        <section className="section section--tight">
+      {d && (
+        <nav className="pj-tabs" aria-label="On this page">
           <div className="container">
-            <p className="eyebrow" data-reveal>Also by Laadli Group</p>
-            <div className="story-cards" data-stagger>
-              {others.map((o) => (
-                <Link href={`/projects/${o.slug}/`} className="story-card" key={o.slug}>
-                  <div className="frame"><Picture name={o.image} alt="" sizes="(min-width: 900px) 30vw, 92vw" /></div>
-                  <p className="story-card-tag">{o.category}</p>
-                  <h3 className="subtitle">{o.name} <ArrowRight size={20} /></h3>
-                  <p>{o.location}</p>
-                </Link>
-              ))}
-              <Link href="/projects/" className="story-card">
-                <div className="frame"><Picture name="heights" alt="" sizes="(min-width: 900px) 30vw, 92vw" /></div>
-                <p className="story-card-tag">Portfolio</p>
-                <h3 className="subtitle">All Projects <ArrowRight size={20} /></h3>
-                <p>Vrindavan · Khatu Shyam</p>
-              </Link>
-            </div>
+            <ul>{tabs.map(([id, label]) => (<li key={id}><a href={`#${id}`}>{label}</a></li>))}</ul>
+            <EnquireButton project={p.name} className="btn btn--gold btn--small">Enquire Now</EnquireButton>
           </div>
-        </section>
+        </nav>
       )}
 
-      <Closing
-        title={<>Come, See Where <em>Dreams Come Home.</em></>}
-        text={`Speak to our sales team for current availability, pricing and a guided tour of ${p.name}.`}
-        project={p.name}
-      />
+      {d ? <Full p={p} d={d} /> : <Brief p={p} />}
+
+      {/* ── More projects ── */}
+      <section className="pj-more">
+        <div className="container">
+          <div className="pj-head">
+            <p className="pj-kicker">Also by Laadli Group</p>
+            <h2 className="pj-h2">More Places to <em>Come Home.</em></h2>
+          </div>
+          <div className="pj-more-row">
+            {others.map((o) => (
+              <Link href={`/projects/${o.slug}/`} className="pj-more-card" key={o.slug}>
+                <div className="pj-zoom"><Picture name={o.image} alt="" sizes="(min-width: 900px) 30vw, 80vw" /></div>
+                <div>
+                  <p className="pj-more-meta">{o.status ?? o.category}</p>
+                  <h3>{o.name}</h3>
+                  <p className="pj-more-loc">{o.location}</p>
+                </div>
+                <ArrowUpRight size={22} />
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Closing ── */}
+      <section className="pj-close">
+        <div className="pj-zoom pj-close-media"><Picture name={d?.closing.image ?? "yamuna-dusk"} alt="" sizes="100vw" /></div>
+        <div className="container pj-close-inner">
+          <p className="pj-kicker">Begin Your Next Chapter</p>
+          <h2 className="pj-h2">{d?.closing.title ?? <>Be the First to <em>Know.</em></>}</h2>
+          <p>{d?.closing.text ?? `Speak to our sales team for details, pricing and availability at ${p.name}.`}</p>
+          <div className="btn-row">
+            <EnquireButton project={p.name}>Book a Site Visit <ArrowRight size={16} /></EnquireButton>
+            <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--light"><WhatsApp size={18} /> WhatsApp Us</a>
+          </div>
+        </div>
+      </section>
+
+      <p className="container pj-disclaimer">
+        Disclaimer: The images, layouts and visuals shown are artistic impressions and are for representation purposes only. Amenities, specifications{d?.growth ? ", infrastructure plans" : ""} and travel times are indicative and subject to change. This page does not constitute an offer or contract. Please verify all details, including approvals, plot sizes, pricing and terms, with our sales team before making any decision.
+      </p>
 
       <div className="enquire-bar">
         <div className="container">
@@ -194,6 +157,325 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+type Detail = NonNullable<Project["detail"]>;
+
+function Full({ p, d }: { p: Project; d: Detail }) {
+  const short = p.name.replace("Laadli ", "");
+  const pictured = d.highlights.items.every((h) => h.image);
+  const amenPics = d.amenities.items.every((a) => a.image);
+  return (
+    <>
+      {/* ── About ── */}
+      <section className="pj-sec" id="overview">
+        <div className="container pj-about">
+          <div className="pj-about-head">
+            <p className="pj-kicker">About the Project</p>
+            <h2 className="pj-h2" data-split>{d.aboutTitle}</h2>
+          </div>
+          <div className="pj-about-body">
+            {d.about.map((t, i) => (<p key={i} className={i === 0 ? "pj-first" : undefined} data-reveal>{t}</p>))}
+            <ul className="pj-near" data-stagger>
+              {d.nearby.map((n) => (<li key={n.place}><b>{n.time.replace(" min", "")}<small>min</small></b><span>{n.place}</span></li>))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Why this place: a lead picture and a mosaic of picture cards ── */}
+      <section className="pj-sec pj-sec--peacock">
+        <div className="container">
+          <div className="pj-head pj-head--split">
+            <div>
+              <p className="pj-kicker">{d.whyPlace.eyebrow}</p>
+              <h2 className="pj-h2" data-split>{d.whyPlace.title}</h2>
+            </div>
+            <p className="pj-intro" data-reveal>{d.whyPlace.intro}</p>
+          </div>
+          <div className="pj-why">
+            <figure className="pj-zoom pj-why-lead"><Picture name={d.whyPlace.image} alt="" sizes="(min-width: 1000px) 40vw, 92vw" /></figure>
+            <ul className="pj-why-grid" data-stagger>
+              {d.whyPlace.items.map((it, i) => (
+                <li key={it.title} className={it.image ? "has-pic" : "no-pic"}>
+                  {it.image && <div className="pj-zoom"><Picture name={it.image} alt="" sizes="(min-width: 1000px) 18vw, 46vw" /></div>}
+                  <span>{pad(i)}</span>
+                  <h3>{it.title}</h3>
+                  <p>{it.text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Highlights ── */}
+      <section className="pj-sec pj-sec--parchment" id="highlights">
+        <div className="container">
+          <div className="pj-head">
+            <p className="pj-kicker">Project Highlights</p>
+            <h2 className="pj-h2" data-split>{d.highlights.title}</h2>
+          </div>
+          {pictured ? (
+            <ul className="pj-cards" data-stagger>
+              {d.highlights.items.map((it, i) => (
+                <li key={it.title} className="pj-zoom">
+                  <Picture name={it.image!} alt="" sizes="(min-width: 1000px) 25vw, 92vw" />
+                  <div><span>{pad(i)}</span><h3>{it.title}</h3><p>{it.text}</p></div>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className={`pj-bento pj-bento--${d.highlights.items.length}`} data-stagger>
+              {d.highlights.items.map((it, i) => (
+                <li key={it.title}><span className="pj-bento-n">{pad(i)}</span><h3>{it.title}</h3><p>{it.text}</p></li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </section>
+
+      {/* ── Story: picture in a frame, text beside it ── */}
+      <section className="pj-sec pj-sec--night">
+        <div className="container pj-story">
+          <figure className="pj-zoom pj-story-media">
+            <Picture name={d.story.image} alt={d.story.caption} sizes="(min-width: 1000px) 38vw, 92vw" />
+            <figcaption>{d.story.caption}</figcaption>
+          </figure>
+          <div className="pj-story-text">
+            <p className="pj-kicker">{d.story.eyebrow}</p>
+            <h2 className="pj-h2" data-split>{d.story.title}</h2>
+            {d.story.text.map((t, i) => (<p key={i} data-reveal>{t}</p>))}
+            <EnquireButton project={p.name}>Book a Site Visit <ArrowRight size={16} /></EnquireButton>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Faith circuit ── */}
+      {d.faith && (
+        <section className="pj-sec pj-sec--peacock">
+          <div className="container">
+            <div className="pj-head">
+              <p className="pj-kicker">Religious Connectivity</p>
+              <h2 className="pj-h2" data-split>{d.faith.title}</h2>
+            </div>
+          </div>
+          <ul className="pj-strip" data-stagger>
+            {d.faith.items.map((it, i) => (
+              <li key={it.title}><span>{pad(i)}</span><h3>{it.title}</h3><p>{it.text}</p></li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {/* ── Amenities ── */}
+      <section className="pj-sec pj-sec--parchment" id="amenities">
+        <div className="container">
+          <div className="pj-head pj-head--split">
+            <div>
+              <p className="pj-kicker">Amenities</p>
+              <h2 className="pj-h2" data-split>{d.amenities.title}</h2>
+            </div>
+            <p className="pj-intro" data-reveal>{d.amenities.intro}</p>
+          </div>
+          {amenPics ? (
+            <ul className="pj-amen-grid" data-stagger>
+              {d.amenities.items.map((a, i) => (
+                <li key={a.name} className="pj-zoom">
+                  <Picture name={a.image!} alt={a.name} sizes="(min-width: 1000px) 30vw, 46vw" />
+                  <p><span>{pad(i)}</span>{a.name}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <ul className="pj-amen-tiles" data-stagger>
+              {d.amenities.items.map((a, i) => (<li key={a.name}><span>{pad(i)}</span>{a.name}</li>))}
+            </ul>
+          )}
+          <p className="pj-small">Amenities are as per the project plan and subject to change.</p>
+        </div>
+      </section>
+
+      {/* ── Master plan ── */}
+      <section className="pj-sec" id="plan">
+        <div className="container pj-plan">
+          <a className="pj-zoom pj-plan-media" href={`/images/${d.plan.image}-${planWidth(d.plan.image)}.webp`} target="_blank" rel="noopener noreferrer" aria-label="Open the master plan full size">
+            <Picture name={d.plan.image} alt={`Master plan of ${p.name}, artist's impression`} sizes="(min-width: 1000px) 56vw, 92vw" />
+            <span className="pj-plan-tap">Tap to enlarge</span>
+          </a>
+          <div className="pj-plan-text">
+            <p className="pj-kicker">Master Plan</p>
+            <h2 className="pj-h2" data-split>{d.plan.title}</h2>
+            <p className="pj-intro" data-reveal>{d.plan.text}</p>
+            <dl className="pj-plan-facts">
+              {d.keyFacts.filter((f) => f.label === "Total Land Area" || f.label === "Project Type").map((f) => (<div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>))}
+            </dl>
+            <p className="pj-small">For the approved layout, available plot sizes and pricing, please contact our sales team.</p>
+            <EnquireButton project={p.name} className="btn btn--ink">Request Master Plan <ArrowRight size={16} /></EnquireButton>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Location: the map beside the route of travel times ── */}
+      <section className="pj-sec pj-sec--night" id="location">
+        <div className="container">
+          <div className="pj-head pj-head--split">
+            <div>
+              <p className="pj-kicker">Location Advantage</p>
+              <h2 className="pj-h2" data-split>Close to Everything <em>That Matters.</em></h2>
+            </div>
+            <p className="pj-intro"><Pin size={16} /> {d.address}</p>
+          </div>
+          <div className="pj-route-wrap">
+            <figure className="pj-map">
+              <div className="pj-zoom"><Picture name={d.map} alt={`Location map of ${p.name}`} sizes="(min-width: 1000px) 56vw, 92vw" /></div>
+              <figcaption>
+                <span>Map not to scale. Travel times are approximate.</span>
+                <a className="btn btn--light btn--small" href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${p.name} ${d.address}`)}`} target="_blank" rel="noopener noreferrer"><Pin size={15} /> Get Directions</a>
+              </figcaption>
+            </figure>
+            <ol className="pj-route" data-stagger>
+              {byTime(d.connectivity).map((g) => (
+                <li key={g.time}><b>{g.time}</b><ul>{g.places.map((x) => (<li key={x}>{x}</li>))}</ul></li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* ── Named spaces (Shyamavan) ── */}
+      {d.places && (
+        <section className="pj-sec pj-sec--parchment">
+          <div className="container">
+            <div className="pj-head pj-head--split">
+              <div>
+                <p className="pj-kicker">Life at {short}</p>
+                <h2 className="pj-h2" data-split>Spaces Named for <em>Shyam Ji.</em></h2>
+              </div>
+              <p className="pj-intro" data-reveal>Every garden, avenue and gathering place in the township carries a name drawn from the stories of Khatu and Braj.</p>
+            </div>
+          </div>
+          <ul className="pj-places-row" data-stagger>
+            {d.places.map((x, i) => (
+              <li key={x.name} className="pj-zoom">
+                <Picture name={x.image} alt={x.name} sizes="(min-width: 900px) 34vw, 80vw" />
+                <p><span>{pad(i)}</span>{x.name}</p>
+              </li>
+            ))}
+          </ul>
+          <p className="container pj-small">Images are artistic impressions / indicative only.</p>
+        </section>
+      )}
+
+      {/* ── Nature (Govindvan) ── */}
+      {d.nature && (
+        <section className="pj-sec pj-sec--parchment">
+          <div className="container pj-story pj-story--flip">
+            <figure className="pj-zoom pj-story-media"><Picture name={d.nature.image} alt="" sizes="(min-width: 1000px) 38vw, 92vw" /></figure>
+            <div className="pj-story-text">
+              <p className="pj-kicker">A Life Close to Nature</p>
+              <h2 className="pj-h2" data-split>{d.nature.title}</h2>
+              {d.nature.text.map((t, i) => (<p key={i} data-reveal>{t}</p>))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ── Growth ── */}
+      {d.growth && (
+        <section className="pj-sec pj-sec--night">
+          <div className="container">
+            <div className="pj-head pj-head--split">
+              <div>
+                <p className="pj-kicker">Investment Advantage</p>
+                <h2 className="pj-h2" data-split>{d.growth.title}</h2>
+              </div>
+              <p className="pj-intro" data-reveal>{d.growth.intro}</p>
+            </div>
+            <dl className="pj-stats" data-stagger>
+              {d.growth.stats.map((s) => (<div key={s.label}><dt>{s.value}</dt><dd>{s.label}</dd></div>))}
+            </dl>
+            <ol className="pj-index" data-stagger>
+              {d.growth.items.map((it, i) => (<li key={it.title}><span>{pad(i)}</span><h3>{it.title}</h3><p>{it.text}</p></li>))}
+            </ol>
+            <p className="pj-small">{d.growth.note}</p>
+          </div>
+        </section>
+      )}
+
+      {/* ── Gallery ── */}
+      <section className="pj-sec" id="gallery">
+        <div className="container">
+          <div className="pj-head">
+            <p className="pj-kicker">Gallery</p>
+            <h2 className="pj-h2" data-split>A Glimpse of <em>{short}.</em></h2>
+          </div>
+          <div className="pj-gallery">
+            {d.gallery.map((g) => (
+              <figure className="pj-zoom" key={g.label}>
+                <Picture name={g.image} alt={g.label} sizes="(min-width: 900px) 40vw, 92vw" />
+                <figcaption>{g.label}</figcaption>
+              </figure>
+            ))}
+          </div>
+          <p className="pj-small">Images are artistic impressions / indicative only.</p>
+        </div>
+      </section>
+
+      {/* ── Promise ── */}
+      <section className="pj-sec pj-sec--parchment pj-promise">
+        <div className="container--narrow">
+          <span className="pj-quote" aria-hidden>&ldquo;</span>
+          <h2 className="pj-h2" data-split>{d.promise.title}</h2>
+          <p data-reveal>{d.promise.text}</p>
+          <Link href="/about/" className="link-arrow">Why Customers Trust Us <ArrowRight size={16} /></Link>
+        </div>
+      </section>
+
+      {/* ── FAQs ── */}
+      <section className="pj-sec" id="faqs">
+        <div className="container pj-faq">
+          <div>
+            <p className="pj-kicker">FAQs</p>
+            <h2 className="pj-h2" data-split>Frequently Asked <em>Questions.</em></h2>
+            <p className="pj-intro">Can&rsquo;t find what you&rsquo;re looking for? Our team is happy to help.</p>
+            <a href={site.phone.href} className="btn btn--ink"><Phone size={16} /> Call {site.phone.display}</a>
+          </div>
+          <div className="pj-faq-list">
+            {d.faqs.map((f, i) => (
+              <details key={f.q} open={i === 0}>
+                <summary><span>{f.q}</span><Chevron size={18} /></summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </div>
+        </div>
+      </section>
     </>
+  );
+}
+
+/* A project with no published brochure yet: only what is verified, and a way to register interest. */
+function Brief({ p }: { p: Project }) {
+  const prelaunch = p.status === "Coming Soon";
+  return (
+    <section className="pj-sec" id="overview">
+      <div className="container pj-about">
+        <div className="pj-about-head">
+          <p className="pj-kicker">{prelaunch ? "Pre-Launch" : "Overview"}</p>
+          <h2 className="pj-h2">{prelaunch ? <>Registrations <em>Now Open.</em></> : <>{p.category}, <em>{p.location.split(",")[0]}.</em></>}</h2>
+        </div>
+        <div className="pj-about-body">
+          <p className="pj-first">{p.summary}</p>
+          <p>{prelaunch
+            ? "Pre-launch registrations are open. Share your details and our team will be the first to send you the layout, plot sizes and pricing as they are announced."
+            : "Configurations, pricing and current availability are shared directly by our sales team, so you always get accurate, up-to-date details."}</p>
+          <ul className="pj-places">{p.facts.map((f) => (<li key={f}>{f}</li>))}</ul>
+          <EnquireButton project={p.name}>{prelaunch ? "Register Interest" : "Enquire Now"} <ArrowRight size={16} /></EnquireButton>
+        </div>
+      </div>
+    </section>
   );
 }

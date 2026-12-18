@@ -37,7 +37,7 @@ export default function Footer() {
           <h3>Projects</h3>
           <ul>
             {projects.map((p) => (
-              <li key={p.slug}><Link href={p.detail ? `/projects/${p.slug}/` : `/projects/#${p.slug}`}>{p.name}</Link></li>
+              <li key={p.slug}><Link href={`/projects/${p.slug}/`}>{p.name}</Link></li>
             ))}
             <li><Link href="/projects/">All projects</Link></li>
           </ul>

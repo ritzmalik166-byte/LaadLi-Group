@@ -185,7 +185,7 @@ html.js:not(.motion-off) [data-letters] [data-letter] { opacity: 0; }
 .frame { position: relative; overflow: hidden; background: var(--sand); }
 .frame img, .frame video { width: 100%; height: 100%; object-fit: cover; }
 .frame--parallax img { position: absolute; left: 0; top: -12%; height: 124%; will-change: transform; }
-.frame--arch { border-radius: 999px 999px 0 0; }
+.frame--arch { border-radius: var(--r-shape); }
 .frame-note {
   position: absolute; left: 14px; bottom: 14px; z-index: 2;
   padding: 5px 11px; font-family: var(--inscription); font-size: 0.6rem; letter-spacing: 0.18em; text-transform: uppercase;
@@ -281,7 +281,7 @@ html.is-gate .header { opacity: 0; transform: translateY(-30px); }
 
 @media (min-width: 1024px) {
   .menu-inner { grid-template-columns: 1.1fr 0.9fr; gap: clamp(48px, 7vw, 120px); align-items: end; padding-top: 136px; padding-bottom: 56px; }
-  .menu-preview { display: block; position: relative; aspect-ratio: 4 / 4.6; max-height: 56vh; overflow: hidden; border-radius: 999px 999px 0 0; background: var(--shyam); }
+  .menu-preview { display: block; position: relative; aspect-ratio: 4 / 4.6; max-height: 56vh; overflow: hidden; border-radius: var(--r-shape); background: var(--shyam); }
   .menu-preview img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; clip-path: inset(100% 0 0 0); transform: scale(1.12); transition: clip-path 1s var(--ease-in-out), transform 1.8s var(--ease); }
   .menu-preview img.is-active { clip-path: inset(0 0 0 0); transform: none; z-index: 1; }
 }
@@ -538,4 +538,13 @@ html.is-gate .wa-float { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; }
+}
+
+/* Soft rounded frames (replaces the temple-arch cutouts) and a slow zoom on hover. */
+:root { --r-shape: 28px; }
+.frame { border-radius: var(--r-shape); isolation: isolate; }
+.frame img { transition: transform 1.2s var(--ease), filter 1.2s var(--ease); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .frame:hover img, a:hover .frame img, .vr-card:hover .frame img, .story-card:hover .frame img, .proj-media:hover img { transform: scale(1.08); filter: saturate(1.08); }
+  .frame--parallax:hover img { transform: scale(1.08); }
 }

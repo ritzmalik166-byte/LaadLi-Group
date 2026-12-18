@@ -115,7 +115,7 @@ html.motion-off .hero-after, html:not(.js) .hero-after { display: none; }
 .vr-cards { display: flex; gap: clamp(20px, 3vw, 48px); margin-top: 56px; padding-inline: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .vr-cards::-webkit-scrollbar { display: none; }
 .vr-card { flex: 0 0 min(84vw, 540px); scroll-snap-align: center; }
-.vr-card .frame { aspect-ratio: 4 / 5; border-radius: 999px 999px 0 0; background: var(--shyam); }
+.vr-card .frame { aspect-ratio: 4 / 5; border-radius: var(--r-shape); background: var(--shyam); }
 .vr-card .frame img { will-change: transform; }
 .vr-card figcaption { padding-top: 24px; }
 .vr-meta { display: flex; align-items: center; gap: 14px; font-family: var(--inscription); font-size: 0.66rem; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
@@ -145,7 +145,7 @@ html.motion-off .hero-after, html:not(.js) .hero-after { display: none; }
 .film-feature-copy .lead { color: rgba(251, 247, 239, 0.82); margin-bottom: 30px; }
 .film-feature-copy .caption { color: rgba(251, 247, 239, 0.55); }
 @media (min-width: 820px) {
-  html.js:not(.motion-off) .film-feature-frame { clip-path: inset(16% 26% 16% 26% round 280px 280px 0 0); }
+  html.js:not(.motion-off) .film-feature-frame { clip-path: inset(16% 26% 16% 26% round 28px); }
   html.js:not(.motion-off) .film-feature-copy { opacity: 0; }
 }
 
@@ -202,7 +202,7 @@ html.motion-off .hero-after, html:not(.js) .hero-after { display: none; }
   .am-inline { display: none; }
   .am-item.is-active { padding-left: 22px; }
   .am-stage { display: block; }
-  .am-frame { aspect-ratio: 4 / 5; background: var(--night); border-radius: 999px 999px 0 0; }
+  .am-frame { aspect-ratio: 4 / 5; background: var(--night); border-radius: var(--r-shape); }
   /* each new photograph opens out from the centre like a lotus */
   .am-frame img { position: absolute; inset: 0; clip-path: circle(0% at 50% 60%); transform: scale(1.12); transition: clip-path 1.2s var(--ease-in-out), transform 2.2s var(--ease); }
   .am-frame img.is-active { clip-path: circle(75% at 50% 60%); transform: none; z-index: 1; }

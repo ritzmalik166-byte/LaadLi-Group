@@ -50,6 +50,14 @@ const IMAGES = {
   "phool-bangla": { src: "commons/phool-bangla.jpg" },
 };
 
+// Project-page images taken from the project pages on laadligroup.com (sv- Shyamavan, gv- Govindvan).
+// Careers / contact images from the same site live in assets-src/pages.
+for (const dir of ["projects", "pages"]) {
+  for (const f of fs.readdirSync(path.join(SRC, dir))) {
+    if (/\.(jpe?g|png|webp)$/i.test(f)) IMAGES[f.replace(/\.[^.]+$/, "")] = { src: `${dir}/${f}` };
+  }
+}
+
 fs.mkdirSync(OUT, { recursive: true });
 const manifest = {};
 

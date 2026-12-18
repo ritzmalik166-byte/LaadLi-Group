@@ -26,7 +26,6 @@ export const values = [
   { letter: "C", title: "Customer Delight", text: "At Laadli, we create warm, transparent and truly differentiated experiences for every family that trusts us with their home." },
   { letter: "O", title: "Ownership", text: "We take ownership of business goals and collaborate with the organisation's best interests at heart." },
   { letter: "R", title: "Result Orientation", text: "We act with focus and deliver results consistently — on quality, on timelines and on every promise we make." },
-  { letter: "E", title: "Empowerment", text: "We help our people reach their full potential through trust, active development and mentoring." },
   { letter: "E", title: "Ethics", text: "We work with honesty and full compliance to build an ethical, respectful work environment." },
 ];
 

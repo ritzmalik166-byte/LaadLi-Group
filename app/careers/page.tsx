@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
-import PageHero from "@/components/PageHero";
+import Link from "next/link";
 import Picture from "@/components/Picture";
 import Careers from "@/components/Careers";
-import { ArrowUpRight } from "@/components/Icons";
-import { values } from "@/lib/content";
+import { CoreValues, CopyLine, DifferencePanels, ImpactTabs } from "@/components/CareersParts";
+import { ArrowRight, ArrowUpRight, Pin } from "@/components/Icons";
+import { jobs, values } from "@/lib/content";
 import { site } from "@/lib/site";
+import "../projects/project.css";
+import "./careers.css";
 
 export const metadata: Metadata = {
   title: "Careers — Building Careers with Devotion & Excellence",
@@ -12,119 +15,120 @@ export const metadata: Metadata = {
   alternates: { canonical: "/careers/" },
 };
 
+// Text from laadligroup.com/careers.html
 const difference = [
-  { title: "Recognition, Involvement & Reward", text: "Your contribution matters here. We involve our people in meaningful work, celebrate milestones together and make sure great effort is seen, appreciated and rewarded." },
-  { title: "Competitive Pay & Performance Benefits", text: "We offer competitive compensation along with performance-driven incentives, so that your growth in role, responsibility and earnings keeps pace with the value you create." },
-  { title: "Learning-Led Career Growth", text: "From on-site learning to mentoring by experienced leaders, we invest in skills that last. As Laadli grows across Vrindavan, so do the opportunities for our people." },
+  { title: "A culture of recognition, involvement & reward", text: "Your work is seen, celebrated and rewarded — and you’re involved in the projects that matter." },
+  { title: "Competitive compensation & performance-driven benefits", text: "Fair pay and incentives that grow with the value you create for our customers." },
+  { title: "Learning-oriented career growth", text: "Mentoring from experienced leaders and room to grow as Laadli expands across Vrindavan and Noida." },
 ];
 const impact = [
-  { title: "Building Vrindavan's Future", text: "Every project creates local jobs, supports regional businesses and adds thoughtfully planned spaces to a city of deep spiritual heritage." },
-  { title: "Seva & Community", text: "Inspired by the spirit of seva, we take part in initiatives that give back to the people, pilgrims and communities of the Braj region." },
-  { title: "Wellness & Safety", text: "From our offices to our construction sites, the health and safety of our people come first — supported by safe practices and a caring work environment." },
+  { tag: "Community", title: "Building Vrindavan’s Future", text: "Every project creates local jobs, supports regional businesses and adds thoughtfully planned spaces to a city of deep spiritual heritage." },
+  { tag: "Giving Back", title: "Seva & Community", text: "Inspired by the spirit of seva, we take part in initiatives that give back to the people, pilgrims and communities of the Braj region." },
+  { tag: "Our People", title: "Wellness & Safety", text: "From our offices to our construction sites, the health and safety of our people come first — supported by safe practices and a caring work environment." },
 ];
 
 export default function CareersPage() {
   const { corporate, noida } = site.offices;
   return (
-    <>
-      <PageHero
-        image="careers-hero"
-        alt="Two colleagues shaking hands in a bright office"
-        eyebrow="Careers"
-        title={<>Building Careers with <em>Devotion &amp; Excellence.</em></>}
-        lead="As a growing developer in the land of Shri Krishna, we welcome talented people who share our values of mutual respect, personal growth and rewarding achievement."
-        crumbs={[{ label: "Careers" }]}
-        note="Representative image"
-        position="50% 30%"
-      >
-        <a href="#openings" className="btn btn--gold">Current Openings</a>
-      </PageHero>
-
-      <section className="section">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow" data-reveal>Our Values</p>
-              <h2 className="title" data-split>What We Stand For, <em>Every Day.</em></h2>
-            </div>
-            <p className="lead" data-reveal>Our positive work culture supports every team member in a secure, engaging environment.</p>
+    <div className="cr">
+      {/* Opening: headline over the picture, openings count as a live badge */}
+      <header className="cr-open">
+        <div className="cr-open-media"><Picture name="careers-hero-ref" alt="Careers at Laadli Group" sizes="100vw" priority /></div>
+        <div className="container cr-open-inner">
+          <nav className="pj-crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><span aria-current="page">Careers</span></nav>
+          <h1>Building Careers with <em>Devotion &amp; Excellence.</em></h1>
+          <div className="cr-open-row">
+            <a href="#openings" className="cr-badge"><span className="pj-dot" />{jobs.length} open roles · Vrindavan &amp; Noida <ArrowRight size={16} /></a>
+            <a href="#hr" className="btn btn--light">Reach HR</a>
           </div>
-          <ul className="grid grid--3 values-list" data-stagger>
-            {values.map((v, i) => (
-              <li key={i}><span className="cell-index" aria-hidden>{v.letter}</span><h3 className="cell-title">{v.title}</h3><p className="cell-text">{v.text}</p></li>
-            ))}
-          </ul>
+        </div>
+      </header>
+
+      {/* Values */}
+      <section className="cr-sec">
+        <div className="container cr-values">
+          <div>
+            <p className="pj-kicker">Our Values</p>
+            <h2 className="pj-h2">We Run on <em>C·O·R·E.</em></h2>
+            <p className="pj-intro">Four values guide how we treat every family, every colleague and every promise. Pick a letter.</p>
+          </div>
+          <CoreValues values={values} />
         </div>
       </section>
 
-      <section className="section section--parchment">
-        <div className="container split">
-          <figure className="split-media split-media--wide">
-            <div className="frame" data-clip="side"><Picture name="careers-team" alt="A team reviewing plans together at a table" sizes="(min-width: 1024px) 44vw, 92vw" /><span className="frame-note">Representative image</span></div>
-          </figure>
-          <div className="split-text">
-            <p className="eyebrow" data-reveal>Why Laadli</p>
-            <h2 className="title" data-split>The Laadli <em>Difference.</em></h2>
-            <p className="lead" data-reveal>We believe the best work comes from people who feel trusted and supported. Our culture is collaborative and down-to-earth, with room to take ownership, learn continuously and grow alongside the company.</p>
-          </div>
-        </div>
-        <div className="container" style={{ marginTop: "clamp(48px, 6vw, 88px)" }}>
-          <ul className="grid grid--3" data-stagger>
-            {difference.map((d, i) => (<li key={d.title}><span className="cell-index">{String(i + 1).padStart(2, "0")}</span><h3 className="cell-title">{d.title}</h3><p className="cell-text">{d.text}</p></li>))}
-          </ul>
+      {/* Join */}
+      <section className="cr-sec cr-sec--parchment">
+        <div className="container cr-join">
+          <p className="pj-kicker">Join Laadli Group</p>
+          <p className="cr-join-text">As a growing developer in the land of Shri Krishna, we welcome talented people who share our values of <em>mutual respect, personal growth</em> and <em>rewarding achievement.</em> Our positive work culture supports every team member in a secure, engaging environment.</p>
+          <a href="#openings" className="btn btn--ink">Current Openings <ArrowRight size={16} /></a>
         </div>
       </section>
 
-      <section className="section section--peacock">
+      {/* Difference */}
+      <section className="cr-sec cr-sec--night">
         <div className="container">
-          <div className="section-head">
+          <div className="pj-head pj-head--split">
             <div>
-              <p className="eyebrow" data-reveal>Beyond Business</p>
-              <h2 className="title" data-split>Making an <em>Impact.</em></h2>
+              <p className="pj-kicker">Why Laadli</p>
+              <h2 className="pj-h2">The Laadli <em>Difference.</em></h2>
             </div>
-            <p className="lead" data-reveal>Our work reaches beyond the projects we build — into the city we love, the communities around us and the wellbeing of every person on our team.</p>
+            <p className="pj-intro">At Laadli, find more than just a job. Our supportive work culture encourages growth and empowerment. Discover what makes us a great place to build your career.</p>
           </div>
-          <ul className="grid grid--3" data-stagger>
-            {impact.map((d, i) => (<li key={d.title}><span className="cell-index">{String(i + 1).padStart(2, "0")}</span><h3 className="cell-title">{d.title}</h3><p className="cell-text">{d.text}</p></li>))}
-          </ul>
+          <DifferencePanels items={difference} />
         </div>
       </section>
 
-      <section className="section" id="openings">
+      {/* Impact */}
+      <section className="cr-sec">
+        <div className="container cr-impact">
+          <div>
+            <p className="pj-kicker">Beyond Business</p>
+            <h2 className="pj-h2">Making an <em>Impact.</em></h2>
+            <p className="pj-intro">Our work reaches beyond the projects we build — into the city we love, the communities around us and the wellbeing of every person on our team.</p>
+          </div>
+          <ImpactTabs items={impact} />
+        </div>
+      </section>
+
+      {/* Openings */}
+      <section className="cr-sec cr-sec--parchment" id="openings">
         <div className="container">
-          <div className="section-head">
+          <div className="pj-head pj-head--split">
             <div>
-              <p className="eyebrow" data-reveal>Opportunities</p>
-              <h2 className="title" data-split>Current <em>Openings.</em></h2>
+              <p className="pj-kicker">Opportunities</p>
+              <h2 className="pj-h2">Current <em>Openings.</em></h2>
             </div>
-            <p className="lead" data-reveal>Explore open roles across our teams. Select a role to see the details and apply.</p>
+            <p className="pj-intro">Explore open roles across our teams. Click a role to see the details and apply.</p>
           </div>
           <Careers />
         </div>
       </section>
 
-      <section className="section section--midnight">
+      {/* HR */}
+      <section className="cr-sec cr-sec--night" id="hr">
         <div className="container">
-          <p className="eyebrow" data-reveal>Get in Touch</p>
-          <h2 className="title" data-split style={{ marginBottom: "clamp(36px, 5vw, 64px)" }}>Reach Our <em>HR Team.</em></h2>
-          <div className="offices" data-stagger style={{ gridTemplateColumns: undefined }}>
-            <div className="office">
-              <h3>Corporate Office</h3>
-              <address>Laadli Group Infra Pvt. Ltd.,<br />Near Omaxe Eternity, Vrindavan,<br />Uttar Pradesh – 281121</address>
-              <a href={corporate.map} target="_blank" rel="noopener noreferrer" className="link-arrow">View on Map <ArrowUpRight size={16} /></a>
-            </div>
-            <div className="office">
-              <h3>Noida Office</h3>
-              <address>{noida.lines.map((l) => (<span key={l}>{l}<br /></span>))}</address>
-              <a href={noida.map} target="_blank" rel="noopener noreferrer" className="link-arrow">View on Map <ArrowUpRight size={16} /></a>
-            </div>
-            <div className="office">
+          <div className="pj-head">
+            <p className="pj-kicker">Get in Touch</p>
+            <h2 className="pj-h2">Reach Our <em>HR Team.</em></h2>
+          </div>
+          <div className="cr-hr">
+            <div className="cr-hr-desk">
               <h3>Careers Desk</h3>
-              <address>Email: <a className="text-link" href={`mailto:${site.email.hr}`}>{site.email.hr}</a><br />HR Phone: <a className="text-link" href={site.hrPhone.href}>{site.hrPhone.display}</a></address>
+              <CopyLine label="Email" value={site.email.hr} href={`mailto:${site.email.hr}`} />
+              <CopyLine label="HR Phone" value={site.hrPhone.display} href={site.hrPhone.href} />
             </div>
+            {[corporate, noida].map((o) => (
+              <a key={o.title} href={o.map} target="_blank" rel="noopener noreferrer" className="cr-hr-office">
+                <Pin size={20} />
+                <h3>{o.title}</h3>
+                <address>{o.lines.join(" ")}</address>
+                <span>View on Map <ArrowUpRight size={15} /></span>
+              </a>
+            ))}
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }
