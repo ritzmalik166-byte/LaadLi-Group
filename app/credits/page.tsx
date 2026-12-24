@@ -31,9 +31,9 @@ export default function CreditsPage() {
             </table>
           </div>
           <h2>Films &amp; Devotional Artwork</h2>
-          <p>The opening film of Shri Krishna playing the flute on the Yamuna, the opening gateway image and the Govindvan pond film are taken from Laadli Group&rsquo;s own Laadli Govindvan film. The film and the images of Shri Radha Krishna on this website are devotional artworks and artistic renderings; they are illustrative and are not photographs or historical records.</p>
+          <p>The homepage painting of Shri Radha Rani Ji and floral illustrations were created with AI for Laadli Group. The devotional film and the Govindvan pond sequence are from the Laadli Group collection.</p>
           <h2>The Peacock Feather</h2>
-          <p>The mor pankh that follows your cursor is a scan of an Indian peafowl feather by <a href="https://commons.wikimedia.org/wiki/File:Pavo_cristatus_feather-scan.jpg" target="_blank" rel="noopener noreferrer">László Szalai (Beyond silence)</a>, released into the public domain via Wikimedia Commons. We removed its background so it can float over the page.</p>
+          <p>The mor pankh used in the artwork is a scan of an Indian peafowl feather by <a href="https://commons.wikimedia.org/wiki/File:Pavo_cristatus_feather-scan.jpg" target="_blank" rel="noopener noreferrer">László Szalai (Beyond silence)</a>, released into the public domain via Wikimedia Commons. Its background has been removed.</p>
           <h2>Project &amp; Lifestyle Images</h2>
           <p>Project images are artistic renderings, and amenity and lifestyle images are representative, as described in our <a href="/disclaimer/">Disclaimer</a>.</p>
         </div>

@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "postbuild": "node scripts/legacy-pages.mjs",
     "start": "npx serve out",
     "images": "node scripts/optimize-images.mjs"
   },

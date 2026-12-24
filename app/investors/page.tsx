@@ -20,8 +20,8 @@ export default function InvestorsPage() {
         image="township-aerial"
         alt="Aerial view of a Laadli Group community at dusk"
         eyebrow="Investors"
-        title={<>Long-Term Value, <em>Built on Trust.</em></>}
-        lead="Lifestyle-focused communities that offer peace, connectivity, quality, and long-term value, in two of India's most visited pilgrim destinations."
+        title={<>Investor <em>enquiries</em></>}
+        lead="Explore our portfolio in Vrindavan and Khatu Shyam Ji, or contact our team about a partnership."
         crumbs={[{ label: "Investors" }]}
         note="Artist's impression"
       />
@@ -58,8 +58,8 @@ export default function InvestorsPage() {
           <ul className="grid grid--4" data-stagger>
             {projects.map((p) => (
               <li key={p.slug}>
-                <p className="cell-meta" style={{ color: "var(--gold-light)" }}>{p.status || p.category}</p>
-                <h3 className="cell-title">{p.name}</h3>
+                <p className="cell-meta" style={{ color: "var(--gold-soft)" }}>{p.status || p.category}</p>
+                <h3 className="cell-title"><Link href={`/projects/${p.slug}/`}>{p.name} <ArrowRight size={16}/></Link></h3>
                 <p className="cell-text">{p.status ? `${p.category} · ` : ""}{p.location}</p>
               </li>
             ))}

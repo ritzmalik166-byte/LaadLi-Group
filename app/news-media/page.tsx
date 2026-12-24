@@ -25,7 +25,7 @@ export default function NewsPage() {
         image="media-hub"
         alt="A desk with a camera and printed project photographs, overlooking a residential tower"
         eyebrow="News & Media"
-        title={<>What&rsquo;s Happening at <em>Laadli Group.</em></>}
+        title={<>The Laadli <em>journal</em></>}
         lead="Your go-to source for the latest updates, launches, and announcements from across the Laadli Group."
         crumbs={[{ label: "News & Media" }]}
         note="Representative image"
@@ -39,7 +39,7 @@ export default function NewsPage() {
             <p className="lead" data-reveal>Company announcements, project launches and media coverage are shared first on our official channels.</p>
             <p className="body" data-reveal>Laadli Radhavan, our next plotted community in Vrindavan, is coming soon. Follow us for the launch, or ask our team to keep you informed.</p>
             <div className="btn-row" data-reveal>
-              <Link href="/projects/#laadli-radhavan" className="btn btn--ink">Laadli Radhavan <ArrowRight size={16} /></Link>
+              <Link href="/projects/laadli-radhavan/" className="btn btn--ink">Laadli Radhavan <ArrowRight size={16} /></Link>
               <a href={`mailto:${site.email.info}?subject=Media%20enquiry`} className="btn btn--outline">Media Enquiries</a>
             </div>
           </div>
@@ -80,8 +80,8 @@ export default function NewsPage() {
             <p className="eyebrow" data-reveal>Laadli Blog</p>
             <h2 className="title" data-split>Stories of <em>Sacred Living.</em></h2>
             <p className="lead" data-reveal>Insights, stories, and perspectives on sacred living, real estate, and life in Vrindavan.</p>
-            <p className="body" data-reveal>While our journal takes shape, begin with the places that inspire every Laadli home.</p>
-            <Link href="/vrindavan/" className="link-arrow" data-reveal>Discover Vrindavan <ArrowRight size={16} /></Link>
+            <p className="body" data-reveal>Begin in Barsana, where the story of our name leads up the hill to Shriji Mandir.</p>
+            <Link href="/shri-radha/" className="link-arrow" data-reveal>The name Laadli <ArrowRight size={16} /></Link>
           </div>
         </div>
       </section>

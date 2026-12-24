@@ -21,7 +21,6 @@ import Lenis from "lenis";
     data-count="1200"       number counts up once
     data-hscroll            pinned horizontal gallery (pointer devices, ≥1024px)
     data-expand             film window widens to full bleed as you scroll
-    data-stack              cards pin and stack, the earlier one receding
     data-letters            large initials turn up into place like carved stone
     data-drift="-8"         element floats against the scroll (in % of its height)
 
@@ -75,10 +74,10 @@ export default function Motion() {
   useEffect(() => {
     window.__motion = true;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ lerp: 0.09, anchors: { offset: -80 }, syncTouch: false });
+    const lenis = new Lenis({ lerp: 0.09, anchors: true, syncTouch: false });
     lenisRef.current = lenis;
     window.__lenis = lenis;
-    if (document.documentElement.classList.contains("is-gate") || document.documentElement.classList.contains("scroll-locked")) lenis.stop();
+    if (document.documentElement.classList.contains("scroll-locked")) lenis.stop();
     lenis.on("scroll", ScrollTrigger.update);
     const raf = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(raf);
@@ -100,11 +99,18 @@ export default function Motion() {
     if (!window.location.hash) lenisRef.current?.scrollTo(0, { immediate: true, force: true });
     lenisRef.current?.resize();
 
-    const gated = root.classList.contains("is-gate");
+
     const mm = gsap.matchMedia();
     const q = <T extends HTMLElement = HTMLElement>(sel: string) => Array.from(document.querySelectorAll<T>(`#main ${sel}`));
 
     const ctx = gsap.context(() => {
+      const landscape = document.querySelector(".hero-landscape");
+      if (landscape) {
+        gsap.to(landscape, {
+          yPercent: 14, ease: "none",
+          scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true },
+        });
+      }
       // Inner-page header: the photograph settles while the title rises.
       const intro = gsap.timeline({ paused: true });
       const heroImg = document.querySelector("#main [data-hero-image]");
@@ -114,9 +120,8 @@ export default function Motion() {
         gsap.set(el, { opacity: 1 });
         intro.fromTo(el.querySelectorAll(".wi"), { yPercent: 120, rotate: 3 }, { yPercent: 0, rotate: 0, duration: 1.4, ease: "expo.out", stagger: 0.06 }, 0.3);
       });
-      if (q("[data-hero-fade]").length) intro.fromTo(q("[data-hero-fade]"), { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 1.2, ease: "power2.out", stagger: 0.1 }, 0.8);
-      if (gated) window.addEventListener("laadli:enter", () => intro.delay(1.1).play(), { once: true });
-      else intro.delay(0.35).play();
+      if (q("[data-hero-fade]").length) intro.fromTo(q("[data-hero-fade]"), { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.8, ease: "power2.out", stagger: 0.08 }, 0.12);
+      intro.play();
 
       // Headings: words rise from behind a mask with a slight turn.
       q("[data-split]").forEach((el) => {
@@ -242,26 +247,6 @@ export default function Motion() {
           });
           const copy = el.querySelector("[data-expand-copy]");
           if (copy) gsap.fromTo(copy, { opacity: 0, y: 40 }, { opacity: 1, y: 0, ease: "none", scrollTrigger: { trigger: el, start: "top top-=55%", end: "+=40%", scrub: true } });
-        });
-      });
-
-      // Stacking cards: each project pins, the previous one recedes behind it.
-      mm.add("(min-width: 900px)", () => {
-        q("[data-stack]").forEach((list) => {
-          const cards = Array.from(list.children) as HTMLElement[];
-          cards.forEach((card, i) => {
-            // Arriving: the card comes up out of shade into full light as it settles in view.
-            if (i > 0) gsap.fromTo(card.firstElementChild,
-              { filter: "brightness(0.6) saturate(0.75)" },
-              { filter: "brightness(1) saturate(1)", ease: "none",
-                scrollTrigger: { trigger: card, start: "top bottom", end: "top 35%", scrub: true } });
-            // Leaving: the previous card only eases back in scale — it never darkens.
-            if (i === cards.length - 1) return;
-            gsap.to(card.firstElementChild, {
-              scale: 0.94, ease: "none",
-              scrollTrigger: { trigger: cards[i + 1], start: "top bottom", end: "top 12%", scrub: true },
-            });
-          });
         });
       });
 

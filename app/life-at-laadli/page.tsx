@@ -18,8 +18,8 @@ export default function LifePage() {
         image="amenity-resort"
         alt="A couple walking along a garden pool"
         eyebrow="Beyond Living"
-        title={<>Where Every Moment <em>Feels Peaceful.</em></>}
-        lead="Life at Laadli is shaped by more than the home itself. Across our communities, shared spaces are planned for wellbeing, togetherness and seva."
+        title={<>Life at <em>Laadli</em></>}
+        lead="From a quiet place for meditation to a garden where children can play, explore the shared spaces planned across our communities."
         crumbs={[{ label: "Life at Laadli" }]}
         note="Representative image"
         position="50% 35%"
@@ -27,7 +27,7 @@ export default function LifePage() {
 
       <section className="section">
         <div className="container center">
-          <p className="eyebrow" data-reveal>Crafting Excellence Across Verticals</p>
+          <p className="eyebrow" data-reveal>Shared spaces</p>
           <p className="statement" data-fill>Mornings that begin in stillness. Evenings that end <em>together.</em></p>
         </div>
       </section>

@@ -1,0 +1,74 @@
+/* Type + section refresh, matched to LaadliGroup (Inter, semibold headings, upright accents). Loaded last. */
+body { font-size: 1rem; line-height: 1.6; letter-spacing: -0.005em; }
+
+.display, .title, .subtitle, .statement, .hero h1, .proj-name, .am-name, .residence-info h3,
+.archive-links a, .tm-quote, .stat dd, .values-letter, .cta .title, .page-hero h1 {
+  font-family: var(--display); font-weight: 600; letter-spacing: -0.025em;
+}
+.display { font-size: clamp(2.6rem, 5.6vw, 5.6rem); line-height: 1.04; }
+.title { font-size: clamp(2rem, 3.4vw, 3.4rem); line-height: 1.12; }
+.subtitle { font-size: clamp(1.3rem, 1.8vw, 1.75rem); line-height: 1.25; letter-spacing: -0.015em; }
+.hero h1 { font-size: clamp(3rem, 5.8vw, 6.2rem); line-height: 1; }
+.display em, .title em, .subtitle em, .statement em, .hero h1 em { font-style: normal; }
+.lead { font-size: clamp(1rem, 1.1vw, 1.125rem); line-height: 1.72; }
+
+/* Numbered section labels, as on LaadliGroup */
+.eyebrow { gap: 12px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.2em; color: var(--muted); }
+.eyebrow::before { display: none; }
+.eyebrow span { color: var(--radha-deep); letter-spacing: 0.08em; }
+.eyebrow span::after { content: ""; display: inline-block; width: 28px; height: 1px; margin-left: 12px; vertical-align: middle; background: currentColor; opacity: 0.6; }
+.section--night .eyebrow, .section--peacock .eyebrow, .film-feature .eyebrow, .cta .eyebrow { color: rgba(251, 247, 239, 0.7); }
+.section--night .eyebrow span, .section--peacock .eyebrow span, .film-feature .eyebrow span { color: var(--gold); }
+
+/* I. Philosophy */
+.statement { font-weight: 500; font-size: clamp(1.6rem, 2.9vw, 2.75rem); line-height: 1.3; letter-spacing: -0.02em; max-width: 30ch; }
+.statement--xl { font-size: clamp(1.75rem, 3.3vw, 3.2rem); max-width: 28ch; }
+.philosophy { background: linear-gradient(var(--ivory), var(--parchment)); }
+.philosophy-main .frame { border-radius: 2px; }
+.philosophy-detail .frame { border-width: 6px; }
+
+/* Stats as a bordered band */
+.stats { margin-top: clamp(80px, 9vw, 140px); border: 1px solid var(--line); background: var(--ivory); }
+.stat { padding: 28px 24px; }
+.stat dd { font-size: clamp(2.2rem, 3.6vw, 3.4rem); letter-spacing: -0.04em; }
+.stat dt { font-size: 0.7rem; font-weight: 600; letter-spacing: 0.16em; }
+@media (min-width: 900px) { .stat { padding: 36px 28px; } .stat + .stat { padding-left: 28px; } }
+
+/* II. Vrindavan */
+.vr-card .frame { border-radius: 2px; }
+.vr-meta span { font-weight: 600; font-size: 1rem; }
+
+/* III. Film */
+.film-feature-copy .title { max-width: 18ch; }
+
+/* IV/V. Projects + amenities */
+.proj-card { border: 1px solid var(--line); box-shadow: none; transition: transform .6s var(--ease), box-shadow .6s var(--ease); }
+.proj-card:hover { transform: translateY(-4px); box-shadow: 0 24px 50px #57232f14; }
+.proj-name { font-size: clamp(1.6rem, 2.4vw, 2.3rem); line-height: 1.1; }
+.am-name { font-size: clamp(1.5rem, 2.6vw, 2.4rem); line-height: 1.15; font-weight: 500; }
+.am-item.is-active .am-name { font-weight: 600; color: var(--gold-soft); }
+.am-line { font-size: 1.05rem; }
+.residence-info h3 { font-size: clamp(1.3rem, 1.6vw, 1.75rem); }
+.archive-links a { font-size: clamp(1.25rem, 1.8vw, 1.6rem); font-weight: 500; }
+
+/* VI. Values: dark C·O·R·E style cards */
+.values { background: var(--line-light); border-color: transparent; gap: 1px; }
+.values li { background: var(--night); color: var(--ivory); transition: background .5s var(--ease); }
+.values li:hover { background: var(--night-2); }
+.values-letter, .values li:nth-child(odd) .values-letter { color: var(--gold); font-size: clamp(2.8rem, 4.4vw, 4.2rem); }
+.values h3 { color: rgba(251, 247, 239, 0.85); }
+
+/* VII. Testimonials */
+.tm-quote { font-weight: 500; font-size: clamp(1.35rem, 2.1vw, 2rem); line-height: 1.4; }
+.tm-quote::before { font-weight: 700; color: var(--radha); }
+.tm-count { font-weight: 600; }
+
+/* VIII. Stories */
+.story-card { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.story-card .frame { aspect-ratio: 4 / 3; border-radius: 2px; }
+.story-card-tag { font-weight: 600; letter-spacing: 0.18em; }
+@media (min-width: 900px) { .story-cards > :nth-child(2) { margin-top: 0; } }
+
+/* Misc. serif-era bits */
+.logo-tag, .footer-brand p { font-family: var(--sans); }
+.cell-index { font-weight: 600; }

@@ -8,7 +8,7 @@ import { site, stats } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Our Story",
-  description: "Laadli Group (Laadli Infra Private Limited) builds sanctuaries in the sacred land of Shri Krishna — homes where contemporary craftsmanship meets timeless devotion.",
+  description: "Founded in Vrindavan in 2010, Laadli Group takes its name from Shri Radha Rani Ji, lovingly called Laadli Ji in Braj.",
   alternates: { canonical: "/about/" },
 };
 
@@ -19,11 +19,13 @@ export default function AboutPage() {
         image="keshi-ghat"
         alt="Keshi Ghat on the Yamuna in Vrindavan at dusk"
         eyebrow="Our Story"
-        title={<>Where Dreams <em>Come Home.</em></>}
-        lead="Laadli Group (Laadli Infra Private Limited) builds sanctuaries in the sacred land of Shri Krishna — homes where contemporary craftsmanship meets timeless devotion."
+        title={<>A name from <em>Barsana</em></>}
+        lead="Founded in Vrindavan in 2010, Laadli Group takes its name from Shri Radha Rani Ji, lovingly called Laadli Ji in Braj."
         crumbs={[{ label: "Our Story" }]}
         note="Keshi Ghat, Vrindavan · Photograph: Aliva Sahoo / Wikimedia Commons, CC BY-SA 3.0"
-      />
+      >
+        <Link className="btn btn--gold" href="/shri-radha/">Our dedication <ArrowRight /></Link>
+      </PageHero>
 
       <section className="section">
         <div className="container center">
@@ -93,7 +95,11 @@ export default function AboutPage() {
               <p className="eyebrow" data-reveal>Laadli in Numbers</p>
               <h2 className="title" data-split>A Journey Measured in <em>Families.</em></h2>
             </div>
-            <Link href="/leadership/" className="link-arrow" data-reveal>Leadership &amp; Values <ArrowRight size={16} /></Link>
+            <div className="btn-row" data-reveal>
+              <Link href="/leadership/" className="btn btn--ink">Leadership</Link>
+              <Link href="/directors-message/" className="btn btn--outline">Director’s message</Link>
+              <Link href="/why-trust-us/" className="btn btn--outline">Why trust us</Link>
+            </div>
           </div>
           <dl className="stats" data-stagger style={{ marginTop: 0 }}>
             {stats.map((s) => (

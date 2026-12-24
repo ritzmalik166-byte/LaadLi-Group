@@ -1,30 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Picture from "./Picture";
 import { EnquireButton } from "./Enquiry";
 import { lockScroll } from "./Motion";
-import { Phone, Instagram, Facebook, LinkedIn, ArrowUpRight } from "./Icons";
+import { Instagram, Facebook, LinkedIn, ArrowUpRight } from "./Icons";
 import { nav, site } from "@/lib/site";
-
-const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export function Logo({ onClick }: { onClick?: () => void }) {
   return (
     <Link href="/" className="logo" aria-label="Laadli Group — home" onClick={onClick}>
       <img src="/images/emblem.webp" alt="" width={44} height={44} />
       <span className="logo-text">
-        <span className="logo-name">Laadli Group</span>
-        <span className="logo-tag">Where Dreams Come Home</span>
+        <span className="logo-name">Laadli</span>
+        <span className="logo-tag">Group</span>
       </span>
     </Link>
   );
 }
 
 // The pages offered in the bar on wide screens; the full list lives in the menu.
-const barLinks = ["/about/", "/projects/", "/life-at-laadli/", "/vrindavan/", "/contact/"];
+const barLinks = ["/about/", "/projects/", "/vrindavan/", "/life-at-laadli/", "/contact/"];
 const barLabels: Record<string, string> = { "/vrindavan/": "Vrindavan" };
 
 export default function Header() {
@@ -35,30 +33,12 @@ export default function Header() {
   const [preview, setPreview] = useState(0);
   const toggle = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
-  const bar = useRef<HTMLUListElement>(null);
-  const indicator = useRef<HTMLSpanElement>(null);
-
   const items = barLinks.map((href) => ({ href, label: barLabels[href] || nav.find((n) => n.href === href)?.label || href }));
   const here = pathname.endsWith("/") ? pathname : `${pathname}/`;
 
-  // Slide the gold indicator under a link (or the current page).
-  const moveIndicator = useCallback((target?: HTMLElement | null) => {
-    const ul = bar.current, ind = indicator.current;
-    if (!ul || !ind) return;
-    const el = target ?? ul.querySelector<HTMLElement>("a.is-current");
-    if (!el) { ind.style.opacity = "0"; return; }
-    const r = el.getBoundingClientRect(), p = ul.getBoundingClientRect();
-    ind.style.opacity = "1";
-    ind.style.transform = `translateX(${r.left - p.left}px) scaleX(${r.width / 100})`;
-  }, []);
-
-  useIsoLayoutEffect(() => { moveIndicator(); }, [pathname, moveIndicator]);
-  useEffect(() => {
-    const onResize = () => moveIndicator();
-    window.addEventListener("resize", onResize);
-    document.fonts?.ready.then(() => moveIndicator());
-    return () => window.removeEventListener("resize", onResize);
-  }, [moveIndicator]);
+  const links = (start: number, end: number) => items.slice(start,end).map(({href,label}) => (
+    <Link key={href} href={href} aria-current={here.startsWith(href) ? "page" : undefined}>{label}</Link>
+  ));
 
   useEffect(() => {
     let last = window.scrollY;
@@ -75,11 +55,11 @@ export default function Header() {
     return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
 
-  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => { setOpen(false); setHidden(false); }, [pathname]);
 
   useEffect(() => {
-    lockScroll(open);
     if (!open) return;
+    lockScroll(true);
     const active = nav.findIndex((n) => n.href === (pathname.endsWith("/") ? pathname : `${pathname}/`));
     setPreview(active < 0 ? 0 : active);
     const onKey = (e: KeyboardEvent) => {
@@ -92,43 +72,19 @@ export default function Header() {
       }
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => { lockScroll(false); document.removeEventListener("keydown", onKey); };
   }, [open, pathname]);
 
   return (
     <>
       <header className={`header${scrolled ? " is-scrolled" : ""}${hidden && !open ? " is-hidden" : ""}${open ? " is-open" : ""}`}>
         <div className="header-inner">
-          <Logo />
-
-          <nav className="header-nav" aria-label="Primary">
-            <ul ref={bar} onMouseLeave={() => moveIndicator()}>
-              {items.map((item) => {
-                const current = here.startsWith(item.href);
-                return (
-                  <li key={item.href}>
-                    <Link
-                      href={item.href}
-                      className={current ? "is-current" : undefined}
-                      aria-current={current ? "page" : undefined}
-                      onMouseEnter={(e) => moveIndicator(e.currentTarget)}
-                      onFocus={(e) => moveIndicator(e.currentTarget)}
-                      onBlur={() => moveIndicator()}
-                    >{item.label}</Link>
-                  </li>
-                );
-              })}
-              <span ref={indicator} className="header-indicator" aria-hidden />
-            </ul>
-          </nav>
-
+          <nav className="header-nav" aria-label="Primary">{links(0,3)}</nav>
+          <Logo onClick={() => setOpen(false)} />
           <div className="header-actions">
-            <a href={site.phone.href} className="header-phone" aria-label={`Call ${site.phone.display}`}>
-              <Phone size={15} /><span>{site.phone.display}</span>
-            </a>
-            <EnquireButton className="btn btn--gold btn--small header-enquire">Enquire</EnquireButton>
-            <button ref={toggle} type="button" className="menu-toggle" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
-              <span className="menu-toggle-label">{open ? "Close" : "Menu"}</span>
+            <nav className="header-nav" aria-label="Visit">{links(3,5)}</nav>
+            <EnquireButton className="btn btn--ink btn--small header-enquire">Enquire now <ArrowUpRight size={16} /></EnquireButton>
+            <button ref={toggle} type="button" className="menu-toggle" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen((o) => !o)}>
               <span className="menu-toggle-bars" aria-hidden><span /><span /><span /></span>
             </button>
           </div>

@@ -13,7 +13,7 @@ export const site = {
   email: {
     sales: "sales@laadligroup.in",
     info: "info@laadligroup.com",
-    careers: "careers@laadligroup.in",
+    careers: "hr@laadligroup.com",
     hr: "hr@laadligroup.com",
   },
   hrPhone: { display: "+91 8247-361-928", href: "tel:+918247361928" },
@@ -44,15 +44,20 @@ export const nav = [
   { label: "Home", href: "/", image: "radha-krishna" },
   { label: "Our Story", href: "/about/", image: "keshi-ghat" },
   { label: "Our Projects", href: "/projects/", image: "govindvan" },
+  { label: "Shri Radha Rani Ji", href: "/shri-radha/", image: "radharani-temple-barsana" },
+  { label: "Vrindavan", href: "/vrindavan/", image: "keshi-ghat" },
   { label: "Life at Laadli", href: "/life-at-laadli/", image: "amenity-meditation" },
   { label: "News & Media", href: "/news-media/", image: "media-hub" },
   { label: "Leadership", href: "/leadership/", image: "madan-mohan-temple" },
+  { label: "Director’s Message", href: "/directors-message/", image: "yamuna-dusk" },
+  { label: "Why Trust Us", href: "/why-trust-us/", image: "gv-family-walk" },
+  { label: "Careers", href: "/careers/", image: "careers-team" },
   { label: "Investors", href: "/investors/", image: "township-aerial" },
   { label: "Contact", href: "/contact/", image: "vishram-ghat" },
 ] as const;
 
 export const stats = [
-  { value: 4, suffix: "+", label: "Projects Delivered" },
+  { value: 5, suffix: "+", label: "Projects Delivered" },
   { value: 1200, suffix: "+", label: "Happy Families" },
   { value: 75, suffix: "+", label: "Team Members" },
   { value: 50, suffix: "+", label: "Acres Developed" },

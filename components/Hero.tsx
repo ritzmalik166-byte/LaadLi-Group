@@ -1,138 +1,67 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { ENTER_EVENT, isGated } from "./Gateway";
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, ArrowRight, Close } from "./Icons";
+import { lockScroll } from "./Motion";
+import Picture, { type ImageName } from "./Picture";
 
-gsap.registerPlugin(ScrollTrigger);
+export type Slide = { name: string; slug: string; image: ImageName; summary: string; place: string };
 
-// Shri Radha Krishna beneath the kadamba — upscaled 4× with machine-learning
-// super-resolution from the 720p source, then resampled, so it stays clean on large screens.
-const FILMS = {
-  hd: "/video/radha-krishna-1080.mp4", //  1920×1080, phones and laptops
-  qhd: "/video/radha-krishna-1440.mp4", // 2560×1440, large / high-density screens
-};
-
-/** Pick the sharpest film the screen can actually show, without overspending on slow connections. */
-function chooseFilm() {
-  const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  const slow = conn?.saveData || (conn?.effectiveType && conn.effectiveType !== "4g");
-  const pixels = window.innerWidth * Math.min(window.devicePixelRatio || 1, 2);
-  return !slow && pixels > 2300 ? FILMS.qhd : FILMS.hd;
-}
-
-/*
-  The homepage opening. Shri Krishna's flute over the Yamuna at sunset — the
-  first scene of Laadli Group's own Govindvan film, cut cleanly and encoded at
-  full resolution. A sharp still is painted first and the film fades in over it
-  once it is actually playing, so there is never a soft intermediate frame.
-
-  On scroll the picture closes into the outline of a temple arch and the
-  devotional line is revealed inside it.
-*/
-export default function Hero() {
-  const root = useRef<HTMLElement>(null);
+export default function Hero({ slides }: { slides: Slide[] }) {
+  const [index, setIndex] = useState(0);
+  const film = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const audio = useRef<HTMLAudioElement>(null);
-  const [sound, setSound] = useState(false);
-  const [playing, setPlaying] = useState(false);
+  const total = slides.length + 1;
+  const project = slides[index - 1];
 
-  const setFlute = (on: boolean) => {
-    const a = audio.current;
-    if (!a) return;
-    if (on) { a.volume = 0.65; a.play().then(() => setSound(true)).catch(() => setSound(false)); }
-    else { a.pause(); setSound(false); }
-  };
-
-  useEffect(() => {
-    const el = root.current, v = video.current;
-    if (!el || !v) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    v.src = chooseFilm();
-    const onPlaying = () => setPlaying(true);
-    v.addEventListener("playing", onPlaying);
-    const play = () => { if (!reduce) v.play().catch(() => {}); };
-
-    // Pause the film when it is off screen.
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) play();
-      else { v.pause(); setFlute(false); }
-    }, { threshold: 0.01 });
-
-    const ctx = gsap.context(() => {
-      // Entrance: the camera settles, the words rise from behind a mask line by line.
-      const intro = gsap.timeline({ paused: true, defaults: { ease: "expo.out" } });
-      intro
-        .fromTo(".hero-media", { scale: 1.14 }, { scale: 1, duration: 3.2, ease: "power2.out" }, 0)
-        .fromTo(".hero-veil", { opacity: 1 }, { opacity: 0, duration: 1.6, ease: "power1.out" }, 0)
-        .fromTo(".hero-hud > *", { opacity: 0 }, { opacity: 1, duration: 1.2, stagger: 0.1 }, 1.8);
-
-      const start = (delay: number) => { play(); if (reduce) intro.progress(1); else intro.delay(delay).play(); };
-      if (isGated()) window.addEventListener(ENTER_EVENT, (e) => {
-        start(1.2);
-        if ((e as CustomEvent).detail?.sound) setFlute(true);
-      }, { once: true });
-      else start(0.15);
-
-      if (reduce) return;
-
-      // Scroll: the frame closes into a temple arch; the line of devotion appears inside it.
-      const mm = gsap.matchMedia();
-      mm.add({ wide: "(min-width: 820px)", narrow: "(max-width: 819px)" }, (c) => {
-        const wide = c.conditions?.wide;
-        const arch = wide ? "inset(9% 24% 0% 24% round 32px 32px 32px 32px)" : "inset(14% 7% 0% 7% round 24px 24px 24px 24px)";
-        const tl = gsap.timeline({
-          defaults: { ease: "none" },
-          scrollTrigger: { trigger: el, start: "top top", end: "+=90%", scrub: 0.6, pin: true, anticipatePin: 1 },
-        });
-        tl.fromTo(".hero-frame", { clipPath: "inset(0% 0% 0% 0% round 0px 0px 0px 0px)" }, { clipPath: arch, duration: 1 }, 0)
-          .to(".hero-hud", { opacity: 0, duration: 0.25 }, 0)
-          .fromTo(".hero-after", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.45 }, 0.5);
-      });
-    }, el);
-
-    io.observe(el);
-    return () => { v.removeEventListener("playing", onPlaying); io.disconnect(); ctx.revert(); };
-  }, []);
+  function playFilm() {
+    film.current?.showModal();
+    lockScroll(true);
+    video.current?.play().catch(() => {});
+  }
 
   return (
-    <section className="hero" id="opening" ref={root} aria-label="Laadli Group — opening film">
-      <div className="hero-frame">
-        <div className="hero-media">
+    <>
+      <section className={`hero${project ? " hero--project" : ""}`} id="opening" aria-label="Laadli Group" aria-roledescription="carousel">
+        <div className="hero-landscape">
           <picture>
-            <source media="(max-width: 700px) and (orientation: portrait)" srcSet="/video/radha-krishna-poster-portrait.webp" />
-            <source media="(max-width: 1280px)" srcSet="/video/radha-krishna-poster-1280.webp" />
-            <img className="hero-poster" src="/video/radha-krishna-poster-2560.webp" alt="" width={2560} height={1440} fetchPriority="high" decoding="async" />
+            <source media="(max-width: 760px)" srcSet="/brand/shri-radha-mobile.webp" />
+            <img src="/brand/shri-radha.webp" alt="Shri Radha Rani Ji holding a lotus beside the Yamuna, with Vrindavan’s temples in the distance" width={1774} height={887} fetchPriority="high" />
           </picture>
-          <video
-            ref={video}
-            className={`hero-video${playing ? " is-playing" : ""}`}
-            muted loop playsInline preload="auto" tabIndex={-1}
-            aria-label="Shri Krishna plays the flute beside Shri Radha beneath a flowering kadamba tree at dusk"
-          />
+          {project && <Picture key={project.slug} priority name={project.image} alt={project.name + " — artist’s impression"} className="hero-property" />}
         </div>
-        <div className="hero-grade" aria-hidden />
-      </div>
-      <div className="hero-veil" aria-hidden />
-      <audio ref={audio} src="/video/radha-krishna-audio.m4a" loop preload="none" />
-
-      <h1 className="sr-only">Laadli Group — Where Every Dream Finds Divine Grace</h1>
-
-      <div className="hero-after" aria-hidden>
-        <p className="hero-after-deva" lang="hi">राधे राधे</p>
-        <p className="hero-after-line">More than homes — spaces inspired by <em>devotion, peace</em> and the timeless beauty of Vrindavan.</p>
-      </div>
-
-      <div className="hero-hud container">
-        <p className="hero-slate"><span>Scene I</span>Shri Radha Krishna beneath the kadamba</p>
-        <a href="#philosophy" className="hero-scroll" aria-label="Scroll to continue"><i aria-hidden /><span>Scroll</span></a>
-        <button type="button" className="hero-sound" onClick={() => setFlute(!sound)} aria-pressed={sound}>
-          <span className={`hero-sound-bars${sound ? " is-on" : ""}`} aria-hidden><i /><i /><i /><i /></span>
-          {sound ? "Flute on" : "Flute off"}
-        </button>
-      </div>
-    </section>
+        <div className="hero-petals" aria-hidden="true"><i/><i/><i/><i/><i/></div>
+        <div className="hero-inner" aria-live="polite" aria-atomic="true">
+          <div className="hero-copy" key={index}>
+            <p className="blessing" lang={project ? "en" : "hi"}>{project ? project.place : "श्री राधे"}</p>
+            <h1>{project ? "Laadli" : "Where Dreams"} <em>{project ? project.name.replace("Laadli ", "") : "Come Home"}</em></h1>
+            <p className="hero-intro">{project?.summary ?? "Inspired by the grace of Shri Radha Rani Ji, we build homes and communities in Vrindavan and Khatu Shyam Ji."}</p>
+            <div className="hero-links">
+              {project ?
+                <Link className="btn btn--ink" href={`/projects/${project.slug}/`}>View project <ArrowRight /></Link> :
+                <a className="btn btn--ink" href="#projects">Explore projects <ArrowRight /></a>}
+              <button type="button" className="hero-play" onClick={playFilm}>
+                <span><svg viewBox="0 0 18 18" width="16" height="16" aria-hidden><path fill="currentColor" d="M5 2.5 16 9 5 15.5Z"/></svg></span>
+                Watch film
+              </button>
+            </div>
+          </div>
+        </div>
+        <div className="hero-controls">
+          <button aria-label="Previous slide" onClick={() => setIndex((index + total - 1) % total)}><ArrowLeft size={20}/></button>
+          <button aria-label="Next slide" onClick={() => setIndex((index + 1) % total)}><ArrowRight size={20}/></button>
+          <span>0{index + 1}</span><i><b style={{width: (index + 1) * 100 / total + "%"}} /></i>0{total}
+        </div>
+        <a className="hero-scroll" href="#projects" aria-label="Scroll down to our projects"><span>Scroll to explore</span><ArrowRight /></a>
+        {project && <span className="frame-note">Artist&rsquo;s impression</span>}
+      </section>
+      <dialog className="hero-film" ref={film} aria-label="Shri Radha Krishna in the kadamba grove" data-lenis-prevent
+        onClose={() => { video.current?.pause(); lockScroll(false); }}
+        onClick={e => { if (e.target === film.current) film.current?.close(); }}>
+        <button type="button" aria-label="Close film" onClick={() => film.current?.close()}><Close /></button>
+        <video ref={video} src="/video/radha-krishna-1080.mp4" poster="/video/radha-krishna-poster-1280.webp" preload="none" muted playsInline controls loop />
+      </dialog>
+    </>
   );
 }

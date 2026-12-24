@@ -13,14 +13,17 @@ type Props = {
   children?: React.ReactNode;
 };
 
-/**
- * Inner-page opening: an editorial panel in Yamuna blue beside the
- * photograph, which is set in a tall temple-arch window.
- */
+/** A panoramic opening with a legible foreground and an in-page breadcrumb. */
 export default function PageHero({ image, alt, eyebrow, title, lead, crumbs, note, position = "50% 50%", children }: Props) {
   return (
-    <header className="page-hero">
-      <div className="page-hero-grid container">
+    <header className={`page-hero${image === "radha-krishna" ? " page-hero--devotion" : ""}`}>
+      <figure className="page-hero-figure">
+        <div className="page-hero-media" data-hero-image>
+          <Picture name={image} alt={alt} priority sizes="100vw" style={{ objectPosition: position }} />
+        </div>
+        {note && <figcaption className="page-hero-note">{note}</figcaption>}
+      </figure>
+      <div className="container">
         <div className="page-hero-content">
           {crumbs && (
             <nav className="crumbs" aria-label="Breadcrumb" data-hero-fade>
@@ -35,16 +38,7 @@ export default function PageHero({ image, alt, eyebrow, title, lead, crumbs, not
           {lead && <p className="page-hero-lead" data-hero-fade>{lead}</p>}
           {children && <div className="btn-row page-hero-actions" data-hero-fade>{children}</div>}
         </div>
-        <figure className="page-hero-figure">
-          <div className="page-hero-arch">
-            <div className="page-hero-media" data-hero-image>
-              <Picture name={image} alt={alt} priority sizes="(min-width: 900px) 46vw, 92vw" style={{ objectPosition: position }} />
-            </div>
-          </div>
-          {note && <figcaption className="page-hero-note">{note}</figcaption>}
-        </figure>
       </div>
-      <span className="page-hero-feather" aria-hidden />
     </header>
   );
 }

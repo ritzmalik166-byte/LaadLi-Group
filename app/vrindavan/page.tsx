@@ -19,8 +19,8 @@ export default function VrindavanPage() {
         image="vishram-ghat"
         alt="Boats and lamps at Vishram Ghat on the Yamuna in Mathura at blue hour"
         eyebrow="The Divine Connection"
-        title={<>Not Just a Destination. <em>A Divine Feeling.</em></>}
-        lead="Vrindavan holds a special place in the hearts of millions — a land woven into the story of Shri Krishna and a destination of enduring devotion."
+        title={<>A journey through <em>Braj</em></>}
+        lead="Walk the ghats of the Yamuna, discover the temples of Vrindavan and visit Barsana, the home of Shri Radha Rani Ji."
         crumbs={[{ label: "Vrindavan" }]}
         note="Vishram Ghat, Mathura · Photograph: Umang108 / Wikimedia Commons, CC BY-SA 4.0"
       />

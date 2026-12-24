@@ -1,30 +1,26 @@
 import type { Metadata, Viewport } from "next";
-import { Montserrat, Inter, Noto_Serif_Devanagari } from "next/font/google";
+import { Inter } from "next/font/google";
+import localFont from "next/font/local";
+import Gateway from "@/components/Gateway";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
-import Gateway from "@/components/Gateway";
 import Motion from "@/components/Motion";
-import MorPankhCursor from "@/components/MorPankhCursor";
-import PageVeil from "@/components/PageVeil";
 import EnquiryDialog from "@/components/Enquiry";
 import { site } from "@/lib/site";
 import "./globals.css";
 import "./home.css";
 import "./pages.css";
+import "./loader.css";
+import "./type.css";
 
-/*
-  Typography system
-  ─ Montserrat  headings, labels, navigation, buttons
-  ─ Inter       body copy and forms
-  ─ Noto Serif Devanagari  devotional lines in Hindi
-*/
-const display = Montserrat({ subsets: ["latin"], style: ["normal", "italic"], weight: ["300", "400", "500", "600", "700"], variable: "--font-display", display: "swap" });
-const body = Inter({ subsets: ["latin"], variable: "--font-body", display: "swap" });
-const deva = Noto_Serif_Devanagari({ subsets: ["devanagari"], weight: ["400", "500", "600"], variable: "--font-deva", display: "swap" });
+
+// Match LaadliGroup: Inter for headings (semibold) and body text.
+const inter = Inter({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700"], variable: "--font-inter", display: "swap" });
+const deva = localFont({src: "./fonts/noto-serif-devanagari-devanagari-wght-normal.woff2", variable: "--font-deva", display: "swap"});
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: "Laadli Group — Homes in the Sacred Land of Shri Radha Krishna, Vrindavan", template: "%s | Laadli Group" },
+  title: { default: "Laadli Group — Homes in Vrindavan & Khatu Shyam Ji", template: "%s | Laadli Group" },
   description: site.description,
   applicationName: site.name,
   openGraph: {
@@ -39,17 +35,35 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-export const viewport: Viewport = { themeColor: "#0a1424", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#fff8ee", width: "device-width", initialScale: 1 };
 
-/*
-  Runs before first paint.
-  - Adds `js` so motion styles apply only when scripts run.
-  - Decides whether the opening gateway is shown: on a visitor's first
-    arrival, and again after a week away (localStorage), or whenever the URL
-    carries ?gateway. It is never shown when scripts are off. If the app has
-    not hydrated within 9 s the gateway is lifted so nobody is ever stuck.
-*/
-const boot = `(function(){var d=document.documentElement;d.classList.add('js');var rm=false;try{rm=matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}if(rm)d.classList.add('motion-off');try{var k='laadli-entered',t=+localStorage.getItem(k)||0,force=/[?&]gateway\\b/.test(location.search);if(force||Date.now()-t>6048e5){d.classList.add('is-gate');setTimeout(function(){if(!window.__gateReady)d.classList.remove('is-gate')},9000)}}catch(e){}setTimeout(function(){if(!window.__motion)d.classList.add('motion-off')},6000)})();`;
+// Keep the HTML visible if scripts fail or the visitor prefers reduced motion.
+const boot = `(function(){
+  if ((location.pathname === '/' || location.pathname === '/index.html') && location.hash) {
+    var previous = {
+      '#masterpieces':'#projects', '#verticals':'#projects',
+      '#leadership':'/leadership/', '#investors':'/investors/',
+      '#news':'/news-media/', '#trending':'#stories', '#radhavan':'/projects/laadli-radhavan/'
+    }[location.hash];
+    if (previous && previous[0] === '/') {
+      location.replace(previous + location.search);
+      return;
+    }
+    if (previous) history.replaceState(history.state, '', previous);
+  }
+  var root = document.documentElement;
+  root.classList.add('js');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    root.classList.add('motion-off');
+    return;
+  }
+  if (!location.hash) {
+    window.__lotusStart = performance.now();
+    root.classList.add('lotus-loading');
+    setTimeout(function(){root.classList.remove('lotus-loading')},2400);
+  }
+  setTimeout(function(){if(!window.__motion)root.classList.add('motion-off')},3500);
+})();`;
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -76,7 +90,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${deva.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${deva.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
@@ -87,8 +101,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <Footer />
         <EnquiryDialog />
-        <PageVeil />
-        <MorPankhCursor />
         <Motion />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>

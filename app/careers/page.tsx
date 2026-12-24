@@ -36,8 +36,8 @@ export default function CareersPage() {
         <div className="cr-open-media"><Picture name="careers-hero-ref" alt="Careers at Laadli Group" sizes="100vw" priority /></div>
         <div className="container cr-open-inner">
           <nav className="pj-crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><span aria-current="page">Careers</span></nav>
-          <h1>Building Careers with <em>Devotion &amp; Excellence.</em></h1>
-          <div className="cr-open-row">
+          <h1 data-hero-title>Work with <em>Laadli</em></h1>
+          <div className="cr-open-row" data-hero-fade>
             <a href="#openings" className="cr-badge"><span className="pj-dot" />{jobs.length} open roles · Vrindavan &amp; Noida <ArrowRight size={16} /></a>
             <a href="#hr" className="btn btn--light">Reach HR</a>
           </div>

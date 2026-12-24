@@ -1,95 +1,61 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { lockScroll } from "./Motion";
+import { useEffect } from "react";
 
-export const ENTER_EVENT = "laadli:enter";
-const SEEN_KEY = "laadli-entered";
+declare global { interface Window { __lotusStart?: number } }
 
-/** True while the opening gateway is on screen (set by the boot script in app/layout.tsx). */
-export const isGated = () => typeof document !== "undefined" && document.documentElement.classList.contains("is-gate");
-
-/*
-  The opening gateway — the visitor arrives at the bank of the Yamuna at
-  sunset, Shri Krishna with the flute, a peacock feather drifting in the
-  light. Nothing moves on until they choose ENTER EXPERIENCE; the camera then
-  travels into the scene and the homepage film takes over.
-
-  It is shown on a first visit and again after a week away, so returning
-  visitors are not interrupted. Escape enters quietly.
-*/
-export default function Gateway() {
-  const [opening, setOpening] = useState(false);
-  const [withFlute, setWithFlute] = useState(false);
-  const enterBtn = useRef<HTMLButtonElement>(null);
-  const root = useRef<HTMLDivElement>(null);
-  const done = useRef(false);
-
-  const enter = useCallback((sound: boolean) => {
-    if (done.current) return;
-    done.current = true;
-    try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch {}
-    setOpening(true);
-    window.dispatchEvent(new CustomEvent(ENTER_EVENT, { detail: { sound } }));
-    const reduce = document.documentElement.classList.contains("motion-off");
-    window.setTimeout(() => {
-      document.documentElement.classList.remove("is-gate");
-      lockScroll(false);
-    }, reduce ? 450 : 2300);
-  }, []);
-
-  useEffect(() => {
-    if (!isGated()) return;
-    window.__gateReady = true;
-    lockScroll(true);
-    const t = window.setTimeout(() => enterBtn.current?.focus({ preventScroll: true }), 1600);
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") enter(false);
-      if (e.key === "Tab" && root.current) {
-        const items = Array.from(root.current.querySelectorAll<HTMLElement>("button, input"));
-        const first = items[0], last = items[items.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => { window.clearTimeout(t); document.removeEventListener("keydown", onKey); };
-  }, [enter]);
-
-  return (
-    <div ref={root} className={`gw${opening ? " is-opening" : ""}`} role="dialog" aria-modal="true" aria-labelledby="gw-title" aria-describedby="gw-line">
-      <div className="gw-scene" aria-hidden>
-        <span className="gw-sun" />
-        <span className="gw-mandala" />
-      </div>
-      <div className="gw-light" aria-hidden />
-      <div className="gw-vignette" aria-hidden />
-      <img className="gw-feather" src="/brand/mor-pankh-900.webp" alt="" width={695} height={900} aria-hidden decoding="async" />
-
-      <div className="gw-content">
-        <p className="gw-mantra" lang="hi" aria-label="राधे राधे">
-          {"राधे राधे".split(" ").map((w, i) => (<span key={i} style={{ "--d": `${0.5 + i * 0.35}s` } as React.CSSProperties}>{w}</span>))}
-        </p>
-        <p className="gw-welcome">Welcome to the Divine World of</p>
-        <h2 className="gw-title" id="gw-title">Laadli Group</h2>
-        <p className="gw-line" id="gw-line">Where Life Meets <em>Divine Grace.</em></p>
-        <div className="gw-actions">
-          <button ref={enterBtn} type="button" className="gw-enter" onClick={() => enter(withFlute)}>
-            <span className="gw-enter-ring" aria-hidden />
-            <span className="gw-enter-label">Enter Experience</span>
-          </button>
-          <label className="gw-flute">
-            <input type="checkbox" checked={withFlute} onChange={(e) => setWithFlute(e.target.checked)} />
-            <span className="gw-flute-switch" aria-hidden />
-            <span>Enter with the flute</span>
-          </label>
-        </div>
-      </div>
-      <p className="gw-places" aria-hidden><span>Vrindavan</span><span>Barsana</span><span>Govardhan</span><span>Yamuna</span></p>
-    </div>
-  );
+// The SVG grows from a closed bud while the first page is prepared.
+// The inline boot script sets a hard deadline even if hydration fails.
+function dismiss() {
+  document.documentElement.classList.remove("lotus-loading");
 }
 
-declare global {
-  interface Window { __gateReady?: boolean }
+export default function Gateway() {
+  useEffect(() => {
+    if (!document.documentElement.classList.contains("lotus-loading")) return;
+    const finish = () => dismiss();
+    const skip = (e: KeyboardEvent) => {
+      if (e.key === "Escape" || e.key === "Tab") dismiss();
+    };
+    const timer = window.setTimeout(finish, Math.max(0, 1750 - (performance.now() - (window.__lotusStart ?? 0))));
+    window.addEventListener("keydown", skip);
+    window.addEventListener("wheel", finish, { passive: true, once: true });
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("keydown", skip);
+      window.removeEventListener("wheel", finish);
+    };
+  }, []);
+
+  return (
+    <div className="lotus-loader" onClick={dismiss}>
+      <div className="lotus-mark" role="status">
+        <svg viewBox="0 0 220 162" aria-hidden="true">
+          <defs>
+            <linearGradient id="petal" x2="0" y2="1">
+              <stop stopColor="#ffdbc6" />
+              <stop offset=".55" stopColor="#e9858e" />
+              <stop offset="1" stopColor="#991f47" />
+            </linearGradient>
+          </defs>
+          <g stroke="#b98745" fill="none">
+            <circle cx="110" cy="86" r="72" strokeDasharray="1 6" strokeWidth="2.5"/>
+            <circle cx="110" cy="86" r="63" opacity=".6"/>
+            <path d="M110 0v20M100 10h20M20 91H0m220 0h-20" />
+          </g>
+          {[-72,72,-48,48,-25,25,0].map((angle,i) => (
+            <g key={angle} transform={`rotate(${angle} 110 129)`}>
+              <g className="bloom" style={{animationDelay: (6-i)*65+"ms", "--turn": -angle+"deg"} as React.CSSProperties}>
+                <path d="M110 129Q65 96 110 40Q155 96 110 129Z" fill="url(#petal)" stroke="#fff5d9" strokeWidth="2" />
+                <path d="M110 122V65" stroke="#ffe8bb" opacity=".65" />
+              </g>
+            </g>
+          ))}
+        </svg>
+        <p lang="hi">श्री राधे</p>
+        <span>Laadli Group</span>
+      </div>
+      <button type="button" onClick={dismiss}>Skip intro</button>
+    </div>
+  );
 }

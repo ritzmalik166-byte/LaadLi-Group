@@ -125,3 +125,9 @@
 .copy-line a:hover { color: var(--gold-soft); }
 .copy-line button { display: inline-flex; gap: 6px; align-items: center; padding: 7px 14px; border-radius: 99px; border: 1px solid var(--line-light); color: var(--ivory); font-size: 0.78rem; transition: background 0.4s, color 0.4s; }
 .copy-line button:hover { background: var(--gold); color: var(--night); }
+.cr-open, .ct .ct-open { min-height: min(83svh,770px); }
+.cr-open-media::after { background:linear-gradient(60deg,#310b20eb,#35132696 48%,#14081730); }
+.cr-open::after, .ct-open::after { content:""; position:absolute; top:var(--header-h); right:0; width:clamp(110px,18vw,320px); aspect-ratio:1.5; pointer-events:none; background:url('/brand/flowers.webp') center / contain no-repeat; }
+.cr-open h1, .ct .ct-open h1 { font-size:clamp(3.6rem,8vw,8rem); font-weight:400; max-width:unset; }
+.cr-sec { padding-block:var(--section); }
+@media (max-width:500px) { .cr-badge { font-size:.9rem; padding:12px 14px; } }

@@ -1,8 +1,7 @@
 import Link from "next/link";
 import Picture from "@/components/Picture";
 import Hero from "@/components/Hero";
-import SceneNav from "@/components/SceneNav";
-import ProjectRow from "@/components/ProjectRow";
+import ProjectDirectory from "@/components/ProjectDirectory";
 import Amenities from "@/components/Amenities";
 import Testimonials from "@/components/Testimonials";
 import FilmWindow from "@/components/FilmWindow";
@@ -12,28 +11,28 @@ import { stats } from "@/lib/site";
 import { projects } from "@/lib/projects";
 import { places, stories, values } from "@/lib/content";
 
-const braj = ["राधे राधे", "Vrindavan", "Barsana", "Govardhan", "Yamuna", "Braj Bhoomi", "Kadamba", "Seva"];
-
 export default function HomePage() {
   return (
     <>
-      <Hero />
-      <SceneNav />
+      <Hero slides={projects.map(({ slug, name, image, summary, location }) => ({
+        slug, name, image, summary, place: location.split(",")[0],
+      }))} />
+      <ProjectDirectory />
 
       {/* ── I. Philosophy ── */}
       <section className="section philosophy" id="philosophy">
         <div className="container">
-          <p className="eyebrow" data-reveal>More Than Just Homes</p>
+          <p className="eyebrow" data-reveal><span>01</span>Why Laadli</p>
           <p className="statement statement--xl" data-fill>
-            At Laadli Group, we create more than real estate — we create meaningful spaces where <em>devotion, comfort</em> and modern living come together.
+            In Braj, <em>Laadli</em> is a name of affection for Shri Radha Rani Ji. We carry that name into every home we build.
           </p>
         </div>
         <div className="container philosophy-grid">
           <div className="philosophy-text">
-            <h2 className="title" data-split>Rooted in Devotion. <em>Built with Purpose.</em></h2>
-            <p className="body" data-reveal>With thoughtfully planned developments in Vrindavan, our vision is to deliver lifestyle-focused communities that offer peace, connectivity, quality, and long-term value. Every project reflects our commitment to trust, transparency, and timeless design.</p>
-            <p className="body" data-reveal>Laadli Group is built on the belief that a home is not just a place to live — it is a place to belong.</p>
-            <Link href="/about/" className="link-arrow" data-reveal>Our Story <ArrowRight size={16} /></Link>
+            <h2 className="title" data-split>A welcome that begins with <em>Radhe Radhe.</em></h2>
+            <p className="body" data-reveal>In Vrindavan, those two words greet you at a flower stall, on the steps of a ghat and at a neighbour’s door. They are how we welcome families to Laadli.</p>
+            <p className="body" data-reveal>Since 2010, we have planned communities around the rhythms of family life, from the walk to morning darshan to a quiet evening together.</p>
+            <Link href="/shri-radha/" className="link-arrow" data-reveal>Our devotion <ArrowRight size={16} /></Link>
           </div>
           <div className="philosophy-media">
             <figure className="philosophy-main">
@@ -62,22 +61,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      <div className="braj-band" aria-hidden>
-        <div className="braj-track">
-          {[0, 1].map((k) => (
-            <span key={k}>{braj.map((w) => (<b key={w} lang={/[ऀ-ॿ]/.test(w) ? "hi" : undefined}>{w}</b>))}</span>
-          ))}
-        </div>
-      </div>
-
       {/* ── II. Vrindavan ── */}
       <section className="section--night vr" id="vrindavan">
         <div className="vr-pin" data-hscroll>
           <div className="vr-track" data-hscroll-track>
             <div className="vr-intro">
-              <p className="eyebrow" data-reveal>The Divine Connection</p>
-              <h2 className="title" data-split>Not Just a Destination. <em>A Divine Feeling.</em></h2>
-              <p className="lead" data-reveal>Vrindavan holds a special place in the hearts of millions — a land woven into the story of Shri Krishna and a destination of enduring devotion. To live here is to live close to the culture, faith, and serenity that define it.</p>
+              <p className="eyebrow" data-reveal><span>02</span>The Divine Connection</p>
+              <h2 className="title" data-split>The sacred places of <em>Braj.</em></h2>
+              <p className="lead" data-reveal>Follow the path from the temples of Vrindavan to the hilltop shrine of Shri Radha Rani Ji in Barsana.</p>
               <Link href="/vrindavan/" className="link-arrow" data-reveal>Discover Vrindavan <ArrowRight size={16} /></Link>
             </div>
             <ol className="vr-cards">
@@ -109,7 +100,7 @@ export default function HomePage() {
           <div className="film-feature-shade" aria-hidden />
         </div>
         <div className="film-feature-copy container" data-expand-copy>
-          <p className="eyebrow">From the Laadli Govindvan Film</p>
+          <p className="eyebrow"><span>03</span>The Govindvan Film</p>
           <h2 className="title">A Grove Named After <em>Govardhan.</em></h2>
           <p className="lead">Lotus ponds, lamp-lit pavilions and peacocks at the water&rsquo;s edge — a first look at the life planned within Laadli Govindvan.</p>
           <div className="btn-row">
@@ -119,32 +110,13 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ── IV. Projects ── */}
-      <section className="section section--parchment" id="projects">
-        <div className="container">
-          <div className="section-head">
-            <div>
-              <p className="eyebrow" data-reveal>Our Projects</p>
-              <h2 className="title" data-split>Divine Spaces, <em>Thoughtfully Created.</em></h2>
-            </div>
-            <p className="lead" data-reveal>Gated communities and residences in Vrindavan and Khatu Shyam, each planned around security, open greens and nearness to the places that matter most.</p>
-          </div>
-          <div className="proj-list" data-stack>
-            {projects.map((p, i) => (<ProjectRow key={p.slug} project={p} index={i} total={projects.length} />))}
-          </div>
-          <div className="section-foot" data-reveal>
-            <Link href="/projects/" className="btn btn--outline">View All Projects <ArrowRight size={16} /></Link>
-          </div>
-        </div>
-      </section>
-
       {/* ── V. Amenities ── */}
       <section className="section section--peacock" id="amenities">
         <div className="container">
           <div className="section-head">
             <div>
-              <p className="eyebrow" data-reveal>Beyond Living</p>
-              <h2 className="title" data-split>Where Every Moment <em>Feels Peaceful.</em></h2>
+              <p className="eyebrow" data-reveal><span>04</span>Beyond Living</p>
+              <h2 className="title" data-split>Life beyond <em>your doorstep.</em></h2>
             </div>
             <p className="lead" data-reveal>Life at Laadli is shaped by more than the home itself. Across our communities, shared spaces are planned for wellbeing, togetherness and seva.</p>
           </div>
@@ -159,16 +131,16 @@ export default function HomePage() {
       <section className="section story" id="story">
         <div className="container story-grid">
           <figure className="story-media">
-            <div className="frame frame--arch" data-clip="arch" data-tilt>
-              <Picture name="radha-krishna-kadamba" alt="Shri Krishna playing the flute with Shri Radha beside him in a sunlit grove" sizes="(min-width: 1024px) 34vw, 80vw" />
+            <div className="frame frame--arch" data-clip="arch">
+              <Picture name="radha-krishna" alt="Shri Radha and Shri Krishna with a calf" sizes="(min-width: 1024px) 34vw, 80vw" />
             </div>
             <figcaption className="caption">Devotional artwork.</figcaption>
           </figure>
           <div className="story-text">
-            <p className="eyebrow" data-reveal>Our Story &amp; Leadership</p>
-            <h2 className="title" data-split>A Vision Inspired by <em>Something Greater.</em></h2>
-            <p className="lead" data-reveal>We envision Vrindavan as a place where the warmth of tradition and the ease of contemporary living exist in harmony.</p>
-            <p className="body" data-reveal>&ldquo;Where Dreams Come Home&rdquo; is more than a tagline — it is our commitment. We believe a home is a sanctuary, a place of peace and permanence. Every project is guided by attention to detail, quality of construction, and a deep respect for the devotional spirit of Vrindavan.</p>
+            <p className="eyebrow" data-reveal><span>05</span>Our Story &amp; Leadership</p>
+            <h2 className="title" data-split>The people behind <em>Laadli.</em></h2>
+            <p className="lead" data-reveal>Led by Shivam Chaudhary, our team works from Vrindavan and Noida.</p>
+            <p className="body" data-reveal>Meet the people who guide our projects, read our director’s message and see how we support families before and after a visit.</p>
             <div className="btn-row" data-reveal>
               <Link href="/about/" className="btn btn--ink">Our Story <ArrowRight size={16} /></Link>
               <Link href="/leadership/" className="btn btn--outline">Leadership &amp; Values</Link>
@@ -191,7 +163,7 @@ export default function HomePage() {
       <section className="section section--rose" id="testimonials">
         <div className="container tm-wrap">
           <div>
-            <p className="eyebrow" data-reveal>Testimonials</p>
+            <p className="eyebrow" data-reveal><span>06</span>Testimonials</p>
             <h2 className="title" data-split>In the Words of <em>Our Families.</em></h2>
           </div>
           <div data-reveal><Testimonials /></div>
@@ -203,7 +175,7 @@ export default function HomePage() {
         <div className="container">
           <div className="section-head">
             <div>
-              <p className="eyebrow" data-reveal>Latest Stories</p>
+              <p className="eyebrow" data-reveal><span>07</span>Latest Stories</p>
               <h2 className="title" data-split>What&rsquo;s Happening at <em>Laadli Group.</em></h2>
             </div>
             <Link href="/news-media/" className="link-arrow" data-reveal>News &amp; Media <ArrowRight size={16} /></Link>

@@ -7,8 +7,8 @@ type Props = { title?: React.ReactNode; text?: string; image?: ImageName; alt?: 
 
 /** Closing call to action shared by the inner pages. */
 export default function Closing({
-  title = <>Come, Discover Your Place in the Land of <em>Radha Krishna.</em></>,
-  text = "Begin your journey towards a life surrounded by peace, devotion, and thoughtful living.",
+  title = <>Come home to <em>Vrindavan.</em></>,
+  text = "Talk to our team about a project or choose a day to visit.",
   image = "yamuna-dusk",
   alt = "The Yamuna at Keshi Ghat, Vrindavan, at dusk",
   note = "The Yamuna at Keshi Ghat, Vrindavan · Photograph: Aliva Sahoo / Wikimedia Commons, CC BY-SA 3.0",

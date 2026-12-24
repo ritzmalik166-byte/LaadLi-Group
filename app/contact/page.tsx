@@ -24,15 +24,15 @@ export default function ContactPage() {
         <div className="cr-open-media"><Picture name="contact-hero" alt="Aerial view of a Laadli Group community in Vrindavan at dusk" sizes="100vw" priority /></div>
         <div className="container ct-open-inner">
           <nav className="pj-crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><span aria-current="page">Contact</span></nav>
-          <p className="ct-deva" lang="hi">हरे कृष्ण · हरे राम</p>
-          <h1>Let&rsquo;s Begin <em>Your Journey Home.</em></h1>
-          <div className="ct-quick">
+          <p className="ct-deva" lang="hi">श्री राधे</p>
+          <h1 data-hero-title>Visit <em>Laadli</em></h1>
+          <div className="ct-quick" data-hero-fade>
             <a href={site.phone.href}><Phone size={20} /><span><small>Call sales</small>{site.phone.display}</span></a>
             <a href={site.whatsapp} target="_blank" rel="noopener noreferrer"><WhatsApp size={20} /><span><small>WhatsApp</small>Chat with us</span></a>
             <a href="#viewing"><ArrowRight size={20} /><span><small>Site visit</small>Book a viewing</span></a>
           </div>
         </div>
-        <span className="pj-note">Artist&rsquo;s impression</span>
+        <span className="page-hero-note">Artist&rsquo;s impression</span>
       </header>
 
       {/* Booking */}
@@ -41,7 +41,7 @@ export default function ContactPage() {
           <div className="ct-book-intro">
             <p className="pj-kicker">Connect With Us</p>
             <h2 className="pj-h2">Schedule a <em>Private Viewing.</em></h2>
-            <p className="pj-intro">Whether you&rsquo;re looking for your dream home, an investment opportunity, or simply want to explore what Vrindavan&rsquo;s spiritual real estate has to offer — share your details and our team will get back to you.</p>
+            <p className="pj-intro">Choose a project and a time to visit. Our team will call to confirm the details and help you plan your journey.</p>
             <ul className="ct-promises">
               <li><Check size={16} /> Response within 24 hours</li>
               <li><Check size={16} /> Dedicated Relationship Manager</li>

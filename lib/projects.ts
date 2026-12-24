@@ -345,3 +345,15 @@ export const projects: Project[] = [
 
 export const detailedProjects = projects.filter((p) => p.detail);
 export const projectNames = projects.map((p) => p.name);
+
+// The director names these delivered developments without plans or specifications.
+// https://laadligroup.com/directors-message.html
+export const delivered = [
+  { slug: "chandroday-enclave", name: "Chandroday Enclave" },
+  { slug: "shree-vrinda-garden", name: "Shree Vrinda Garden" },
+  { slug: "vrindawali-farms", name: "Vrindawali Farms" },
+  { slug: "shreeji-upvan", name: "Shreeji Upvan" },
+  { slug: "shree-shyama-upvan", name: "Shree Shyama Upvan" },
+];
+
+export const portfolio = [...projects, ...delivered];

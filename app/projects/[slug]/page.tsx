@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import ProjectGallery from "@/components/ProjectGallery";
 import Picture from "@/components/Picture";
 import { EnquireButton } from "@/components/Enquiry";
 import { ArrowRight, ArrowUpRight, Chevron, Phone, Pin, WhatsApp } from "@/components/Icons";
-import { projects, type Project, type Distance } from "@/lib/projects";
+import { projects, portfolio, delivered, type Project, type Distance } from "@/lib/projects";
 import { site } from "@/lib/site";
 import manifest from "@/lib/images.json";
 import type { ImageName } from "@/components/Picture";
@@ -15,13 +16,16 @@ import "../project.css";
 
 export const dynamicParams = false;
 export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
+  return portfolio.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const p = projects.find((x) => x.slug === slug);
-  if (!p) return {};
+  if (!p) {
+    const record = delivered.find(item => item.slug === slug);
+    return record ? { title: record.name, description: record.name + " in the Laadli Group delivered portfolio. Find contact details for project records and owner support.", alternates: {canonical: `/projects/${slug}/`} } : {};
+  }
   return {
     title: `${p.name} — ${p.category}, ${p.location}`,
     description: p.summary,
@@ -45,9 +49,14 @@ function byTime(list: Distance[]) {
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const p = projects.find((x) => x.slug === slug);
-  if (!p) notFound();
+  if (!p) {
+    const record = delivered.find(item => item.slug === slug);
+    if (!record) notFound();
+    return <ArchiveEntry record={record} />;
+  }
   const others = projects.filter((x) => x.slug !== p.slug);
   const d = p.detail;
+  const upcoming = p.status === "Coming Soon";
 
   const tabs = d
     ? [
@@ -58,33 +67,31 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
 
   return (
     <div className="pj">
-      {/* ── Opening: name set large, picture as a card, facts as a ledger ── */}
+
       <header className="pj-open">
         <div className="pj-open-bg" aria-hidden>{p.devanagari ?? p.name}</div>
         <div className="container pj-open-grid">
-          <div className="pj-open-text">
+          <div className="pj-open-text" data-hero-fade>
             <nav className="pj-crumbs" aria-label="Breadcrumb">
               <Link href="/">Home</Link><span>/</span><Link href="/projects/">Our Projects</Link><span>/</span><span aria-current="page">{p.name}</span>
             </nav>
             <p className="pj-tag"><span className="pj-dot" />{d ? `${d.keyFacts.find((f) => f.label === "Status")?.value ?? "Residential Plots"} · ${p.location.split(",")[0]}` : p.status ?? p.category}</p>
-            <h1 className="pj-name">{p.name.replace("Laadli ", "")}<small>Laadli</small></h1>
+            <h1 className="pj-name"><small>Laadli</small>{p.name.replace("Laadli ", "")}</h1>
             <p className="pj-headline">{d?.headline ?? p.summary}</p>
             <p className="pj-address"><Pin size={16} /> {d?.address ?? p.location}</p>
             <div className="btn-row">
-              <EnquireButton project={p.name}>{p.status === "Coming Soon" ? "Register Interest" : "Book a Site Visit"} <ArrowRight size={16} /></EnquireButton>
-              <EnquireButton project={p.name} className="btn btn--outline">{d ? "Download Brochure" : "Enquire Now"}</EnquireButton>
+              <EnquireButton project={p.name} intent={upcoming ? "Register interest" : "Book a site visit"}>{upcoming ? "Register interest" : "Book a site visit"} <ArrowRight size={16} /></EnquireButton>
+              {d ? <EnquireButton project={p.name} intent="Request brochure" className="btn btn--outline">Request brochure</EnquireButton> : <a href="#overview" className="btn btn--outline">Overview</a>}
             </div>
           </div>
-          <div className="pj-open-side">
-            <p>{p.summary}</p>
-            <a href="#overview" className="pj-open-down" aria-label="Scroll to overview"><span /></a>
-          </div>
-        </div>
-        <div className="container">
           <figure className="pj-pano pj-zoom">
-            <Picture name={d?.hero ?? p.image} alt={`Entrance gateway of ${p.name}, artist's impression`} sizes="(min-width: 1400px) 1360px, 96vw" priority />
+            <div data-hero-image>
+              <Picture name={p.image} alt={`${p.name}, artist’s impression`} sizes="(min-width: 960px) 50vw, 96vw" priority />
+            </div>
             <figcaption>Artist&rsquo;s impression</figcaption>
           </figure>
+        </div>
+        <div className="container">
           <dl className="pj-ledger">
             {(d?.keyFacts ?? [
               { label: "Location", value: p.location },
@@ -138,7 +145,7 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
           <h2 className="pj-h2">{d?.closing.title ?? <>Be the First to <em>Know.</em></>}</h2>
           <p>{d?.closing.text ?? `Speak to our sales team for details, pricing and availability at ${p.name}.`}</p>
           <div className="btn-row">
-            <EnquireButton project={p.name}>Book a Site Visit <ArrowRight size={16} /></EnquireButton>
+            <EnquireButton project={p.name} intent={upcoming ? "Register interest" : "Book a site visit"}>{upcoming ? "Register interest" : "Book a site visit"} <ArrowRight size={16} /></EnquireButton>
             <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="btn btn--light"><WhatsApp size={18} /> WhatsApp Us</a>
           </div>
         </div>
@@ -248,7 +255,7 @@ function Full({ p, d }: { p: Project; d: Detail }) {
             <p className="pj-kicker">{d.story.eyebrow}</p>
             <h2 className="pj-h2" data-split>{d.story.title}</h2>
             {d.story.text.map((t, i) => (<p key={i} data-reveal>{t}</p>))}
-            <EnquireButton project={p.name}>Book a Site Visit <ArrowRight size={16} /></EnquireButton>
+            <EnquireButton project={p.name} intent="Book a site visit">Book a Site Visit <ArrowRight size={16} /></EnquireButton>
           </div>
         </div>
       </section>
@@ -313,7 +320,7 @@ function Full({ p, d }: { p: Project; d: Detail }) {
               {d.keyFacts.filter((f) => f.label === "Total Land Area" || f.label === "Project Type").map((f) => (<div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>))}
             </dl>
             <p className="pj-small">For the approved layout, available plot sizes and pricing, please contact our sales team.</p>
-            <EnquireButton project={p.name} className="btn btn--ink">Request Master Plan <ArrowRight size={16} /></EnquireButton>
+            <EnquireButton project={p.name} intent="Request master plan" className="btn btn--ink">Request Master Plan <ArrowRight size={16} /></EnquireButton>
           </div>
         </div>
       </section>
@@ -412,14 +419,7 @@ function Full({ p, d }: { p: Project; d: Detail }) {
             <p className="pj-kicker">Gallery</p>
             <h2 className="pj-h2" data-split>A Glimpse of <em>{short}.</em></h2>
           </div>
-          <div className="pj-gallery">
-            {d.gallery.map((g) => (
-              <figure className="pj-zoom" key={g.label}>
-                <Picture name={g.image} alt={g.label} sizes="(min-width: 900px) 40vw, 92vw" />
-                <figcaption>{g.label}</figcaption>
-              </figure>
-            ))}
-          </div>
+          <ProjectGallery items={d.gallery} />
           <p className="pj-small">Images are artistic impressions / indicative only.</p>
         </div>
       </section>
@@ -430,7 +430,7 @@ function Full({ p, d }: { p: Project; d: Detail }) {
           <span className="pj-quote" aria-hidden>&ldquo;</span>
           <h2 className="pj-h2" data-split>{d.promise.title}</h2>
           <p data-reveal>{d.promise.text}</p>
-          <Link href="/about/" className="link-arrow">Why Customers Trust Us <ArrowRight size={16} /></Link>
+          <Link href="/why-trust-us/" className="link-arrow">Why Customers Trust Us <ArrowRight size={16} /></Link>
         </div>
       </section>
 
@@ -473,9 +473,43 @@ function Brief({ p }: { p: Project }) {
             ? "Pre-launch registrations are open. Share your details and our team will be the first to send you the layout, plot sizes and pricing as they are announced."
             : "Configurations, pricing and current availability are shared directly by our sales team, so you always get accurate, up-to-date details."}</p>
           <ul className="pj-places">{p.facts.map((f) => (<li key={f}>{f}</li>))}</ul>
-          <EnquireButton project={p.name}>{prelaunch ? "Register Interest" : "Enquire Now"} <ArrowRight size={16} /></EnquireButton>
+          <EnquireButton project={p.name} intent={prelaunch ? "Register interest" : undefined}>{prelaunch ? "Register Interest" : "Enquire Now"} <ArrowRight size={16} /></EnquireButton>
         </div>
       </div>
     </section>
+  );
+}
+
+function ArchiveEntry({ record }: { record: typeof delivered[number] }) {
+  return (
+    <>
+      <header className="record center">
+        <nav className="pj-crumbs" aria-label="Breadcrumb">
+          <Link href="/">Home</Link><span>/</span><Link href="/projects/#delivered">Delivered projects</Link>
+        </nav>
+        <p className="blessing" lang="hi">श्री राधे</p>
+        <h1 className="display" data-hero-title>{record.name}</h1>
+        <p>Delivered by Laadli Group</p>
+      </header>
+      <section className="section section--tight">
+        <div className="container archive">
+          <div className="split-text">
+            <p className="eyebrow">Owner support</p>
+            <h2 className="title" data-split>Questions about <em>{record.name}?</em></h2>
+            <p className="lead">Contact the Vrindavan office for project records, a site address or help with an existing property. Include your plot or unit number if you have one.</p>
+            <div className="btn-row">
+              <a className="btn btn--ink" href={`mailto:${site.email.info}?subject=${encodeURIComponent(record.name + " owner support")}`}>Email support <ArrowUpRight /></a>
+              <a className="btn btn--outline" href={site.phone.href}>{site.phone.display}</a>
+            </div>
+          </div>
+          <div>
+            <p className="eyebrow">Also delivered</p>
+            <div className="archive-links" data-stagger>
+              {delivered.filter(d => d !== record).map(d => <Link key={d.slug} href={`/projects/${d.slug}/`}>{d.name} <ArrowUpRight /></Link>)}
+            </div>
+          </div>
+        </div>
+      </section>
+    </>
   );
 }

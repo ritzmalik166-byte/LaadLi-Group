@@ -1,0 +1,21 @@
+.lotus-loader {
+  position:fixed; inset:0; z-index:700; display:grid; place-items:center;
+  background:radial-gradient(ellipse at center,#fffdf3 15%,#fff0dc 73%,#f5d2be);
+  opacity:0; visibility:hidden; pointer-events:none;
+  transition:opacity .45s ease, visibility 0s .45s;
+}
+.lotus-loading .lotus-loader { visibility:visible; opacity:1; pointer-events:auto; transition:none; }
+.lotus-loader::before,.lotus-loader::after {
+  content:""; position:absolute; top:0; right:0; width:min(39vw,470px); aspect-ratio:3/2;
+  background:url("/brand/flowers.webp") right top / contain no-repeat;
+}
+.lotus-loader::after { inset:auto auto 0 0; transform:rotate(180deg); }
+.lotus-mark { text-align:center; color:var(--shyam); }
+.lotus-mark svg { display:block; width:clamp(150px,16vw,220px); margin:auto auto 18px; overflow:visible; }
+.lotus-loading .bloom { transform-origin:110px 129px; animation:bloom 1.04s var(--ease) both; }
+.lotus-mark p { font:500 clamp(2.4rem,5vw,4rem)/1.45 var(--deva); }
+.lotus-mark span { font-size:.82rem; color:var(--ink); text-transform:uppercase; letter-spacing:.38em; padding-left:.38em; }
+.lotus-loading .lotus-mark :is(p,span) { display:block; animation:prayer .9s var(--ease) .24s both; }
+.lotus-loader button { position:absolute; bottom:24px; right:var(--gutter); padding:12px; font-size:.9rem; color:var(--shyam); }
+@keyframes bloom { from { transform:rotate(var(--turn)) scale(.45); opacity:0; } }
+@media (prefers-reduced-motion:reduce) { .lotus-loader { display:none; } }

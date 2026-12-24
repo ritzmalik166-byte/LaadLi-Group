@@ -19,11 +19,14 @@ export default function LeadershipPage() {
         image="madan-mohan-temple"
         alt="The red sandstone Shri Radha Madan Mohan Temple in Vrindavan"
         eyebrow="Leadership"
-        title={<>A Vision Inspired by <em>Something Greater.</em></>}
-        lead="Laadli Group is led by a simple conviction: that a home is a sanctuary, and that building in Vrindavan is a responsibility as much as a business."
+        title={<>Shivam <em>Chaudhary</em></>}
+        lead="Director, Laadli Group. His work centres on a question familiar to families in Braj. How can a growing neighbourhood keep the quiet that drew them here?"
         crumbs={[{ label: "Leadership" }]}
         note="Shri Radha Madan Mohan Temple, Vrindavan · Photograph: Aliva Sahoo / Wikimedia Commons, CC BY-SA 3.0"
-      />
+      >
+        <Link className="btn btn--gold" href="/directors-message/">Director’s message <ArrowRight /></Link>
+        <Link className="btn btn--light" href="/why-trust-us/">Our commitments</Link>
+      </PageHero>
 
       <section className="section">
         <div className="container split">

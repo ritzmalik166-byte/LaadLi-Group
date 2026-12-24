@@ -35,10 +35,10 @@ function days() {
 */
 export default function ViewingForm() {
   const options = useMemo(() => [
-    ...projects.filter((p) => p.slug !== "laadli-heights").map((p) => ({ name: p.status ? `${p.name} (${p.status})` : p.name, image: p.image, where: p.location.split(",")[0], soon: !!p.status })),
+    ...projects.map((p) => ({ name: p.status ? `${p.name} (${p.status})` : p.name, image: p.image, where: p.location.split(",")[0], soon: !!p.status })),
     { name: "Not sure yet", image: null, where: "Our team will suggest the right fit", soon: false },
   ], []);
-  const dates = useMemo(days, []);
+  const [dates, setDates] = useState<Date[]>([]);
 
   const [step, setStep] = useState(0);
   const [project, setProject] = useState("");
@@ -60,7 +60,7 @@ export default function ViewingForm() {
     const g = (k: string) => String(data.get(k) || "").trim();
     const next: Record<string, string> = {};
     if (!g("Name")) next.name = "Please enter your full name.";
-    if (!/^[0-9+\-\s]{10,15}$/.test(g("Phone"))) next.phone = "Please enter a valid mobile number.";
+    if (!/^\+?[\d -]+$/.test(g("Phone")) || !/^\d{10,15}$/.test(g("Phone").replace(/\D/g, ""))) next.phone = "Please enter a valid mobile number.";
     if (!/^\S+@\S+\.\S+$/.test(g("Email"))) next.email = "Please enter a valid email address.";
     if (!agree) next.agree = "Please accept the terms to continue.";
     setErrors(next);
@@ -96,7 +96,7 @@ export default function ViewingForm() {
     return (
       <div className="vf vf-done" role="status">
         <span className="form-success-icon"><Check size={24} /></span>
-        <h3>Thank you, {title}. Your viewing request has reached us.</h3>
+        <h3>Thank you. We’ve received your viewing request.</h3>
         <p>{project || "Your visit"}{date ? ` · ${fmt(date)}` : ""}{time ? ` · ${time}` : ""}</p>
         <p>A Relationship Manager will call you within 24 hours to confirm. For anything urgent, call <a href={site.phone.href}>{site.phone.display}</a>.</p>
         <button type="button" className="btn btn--outline" onClick={() => { setStatus("idle"); setStep(0); setProject(""); setDate(null); setTime(""); setAgree(false); }}>Book another visit</button>
@@ -124,10 +124,9 @@ export default function ViewingForm() {
         <div className="vf-projects">
           {options.map((o) => (
             <button type="button" key={o.name} className={`vf-proj${project === o.name ? " is-on" : ""}`} aria-pressed={project === o.name}
-              onClick={() => { setProject(o.name); setStep(1); }}>
+              onClick={() => { setProject(o.name); setDates(days()); setStep(1); }}>
               <span className="vf-proj-pic">{o.image ? <Picture name={o.image} alt="" sizes="160px" /> : <span>?</span>}</span>
-              <span className="vf-proj-text"><b>{o.name.replace(/ \(.*\)/, "")}</b><small>{o.where}</small></span>
-              {o.soon && <em>Coming Soon</em>}
+              <span className="vf-proj-text"><b>{o.name.replace(/ \(.*\)/, "")}</b><small>{o.where}</small>{o.soon && <em>Coming Soon</em>}</span>
               <span className="vf-tick"><Check size={14} /></span>
             </button>
           ))}

@@ -1,39 +1,38 @@
 /* ───────── Inner pages ───────── */
 
-/* ── Page opening: editorial panel + arch window ── */
-.page-hero { position: relative; overflow: hidden; background: var(--night); color: var(--ivory); padding: calc(var(--header-h) + clamp(24px, 5vh, 56px)) 0 clamp(56px, 8vh, 96px); }
-.page-hero::before {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background:
-    radial-gradient(60% 70% at 85% 30%, rgba(194, 154, 91, 0.16), transparent 60%),
-    radial-gradient(50% 60% at 0% 100%, rgba(18, 84, 90, 0.45), transparent 70%);
+/* A panoramic title page with a fine gold inset. */
+.page-hero { position:relative; overflow:hidden; isolation:isolate; margin-top:82px; background:var(--night); color:var(--ivory); display:grid; align-items:center; text-align:center; padding:clamp(74px,8vw,118px) 0; min-height:clamp(490px,65svh,720px); }
+.page-hero-figure,.page-hero-media,.page-hero-figure::after { position:absolute; inset:0; }
+.page-hero-media img { width:100%; height:100%; object-fit:cover; }
+.page-hero-figure::after { content:""; background:linear-gradient(180deg,#1d091467,#230817a6 55%,#310e1cbf),radial-gradient(ellipse,#33121c75,transparent); }
+.page-hero-note { position:absolute; right:32px; bottom:25px; z-index:1; font-size:.7rem; color:#fff5e1d9; text-align:right; max-width:82%; }
+.page-hero-content { position:relative; z-index:2; display:grid; justify-items:center; }
+.page-hero::before { content:""; position:absolute; inset:15px; border:1px solid #fae3ae69; pointer-events:none; z-index:1; }
+.page-hero-title { max-width:20ch; font-size:clamp(3.5rem,7.5vw,7.6rem); font-weight:400; letter-spacing:-.012em; }
+.page-hero-lead { margin-top:24px; max-width:60ch; font-size:clamp(1.07rem,1.43vw,1.35rem); line-height:1.55; text-wrap:balance; color:#fffaf4; }
+.page-hero-actions { margin-top:32px; justify-content:center; }
+.page-hero .eyebrow { gap:12px; letter-spacing:.25em; margin-bottom:20px; }
+.page-hero .eyebrow::after { content:""; width:24px; height:20px; background:currentColor; mask:url('/brand/lotus.svg') center / contain no-repeat; }
+.crumbs ol { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin-bottom:26px; color:#fff4e4dc; font-size:.89rem; }
+.crumbs li + li::before { content:"/"; margin-right:10px; color:var(--gold-soft); }
+.crumbs a:hover { text-decoration:underline; }
+.legal-hero .page-hero { min-height:0; padding-block:75px; }
+.page-hero--devotion { text-align:left; background:#39131f; }
+.page-hero--devotion .page-hero-content { justify-items:start; max-width:46%; }
+.page-hero--devotion .page-hero-figure { left:42%; }
+.page-hero--devotion .page-hero-figure::after { background:linear-gradient(90deg,#39131f,transparent 38%),linear-gradient(transparent 75%,#19081388); }
+.page-hero--devotion .page-hero-media img { object-position:50% 30% !important; }
+@media(max-width:760px) {
+  .page-hero { margin-top:68px; padding-inline:8px; }
+  .page-hero-title { font-size:clamp(2.8rem,12vw,4.6rem); }
+  .page-hero::before { inset:9px; }
+  .page-hero-note { right:19px; bottom:16px; line-height:1.35; font-size:.66rem; }
+  .page-hero--devotion { padding-top:74vw; padding-bottom:60px; text-align:center; }
+  .page-hero--devotion .page-hero-content { justify-items:center; max-width:none; }
+  .page-hero--devotion .page-hero-media { height:76vw; }
+  .page-hero--devotion .page-hero-figure { left:0; }
+  .page-hero--devotion .page-hero-figure::after { height:77vw; background:linear-gradient(transparent 48%,#39131f 99%); }
 }
-.page-hero-grid { position: relative; display: grid; gap: 44px; align-items: end; }
-.page-hero-content { position: relative; z-index: 2; padding-bottom: 8px; }
-.page-hero-title { max-width: 12ch; }
-.page-hero-lead { margin-top: clamp(22px, 3vh, 32px); max-width: 50ch; font-size: clamp(1.04rem, 1.3vw, 1.2rem); color: rgba(251, 247, 239, 0.78); }
-.page-hero-lead:lang(hi), .page-hero-lead { text-wrap: pretty; }
-.page-hero-actions { margin-top: 32px; }
-.page-hero-figure { position: relative; }
-.page-hero-arch { position: relative; overflow: hidden; aspect-ratio: 4 / 4.6; border-radius: var(--r-shape); background: var(--shyam); box-shadow: 0 40px 90px -40px rgba(0, 0, 0, 0.6); }
-.page-hero-arch::after { content: ""; position: absolute; inset: 10px; border: 1px solid rgba(227, 203, 154, 0.4); border-radius: calc(var(--r-shape) - 8px); pointer-events: none; }
-.page-hero-media { position: absolute; inset: 0; will-change: transform; }
-.page-hero-media img { width: 100%; height: 100%; object-fit: cover; }
-.page-hero-note { margin-top: 12px; font-size: 0.7rem; color: rgba(251, 247, 239, 0.5); }
-.page-hero-feather {
-  position: absolute; left: -40px; bottom: -60px; width: 220px; height: 280px; pointer-events: none; opacity: 0.08;
-  background: url("/brand/mor-pankh-900.webp") center / contain no-repeat; transform: rotate(32deg);
-}
-@media (min-width: 900px) {
-  .page-hero { min-height: min(100svh, 920px); display: flex; align-items: flex-end; }
-  .page-hero-grid { grid-template-columns: 1.15fr 0.85fr; gap: clamp(48px, 6vw, 110px); }
-  .page-hero-arch { aspect-ratio: auto; height: min(68vh, 680px); }
-}
-.crumbs ol { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; font-family: var(--inscription); font-size: 0.64rem; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(251, 247, 239, 0.62); }
-.crumbs li + li::before { content: "◆"; margin-right: 8px; font-size: 0.5rem; color: var(--gold); vertical-align: 2px; }
-.crumbs a:hover { color: var(--gold-soft); }
-.legal-hero .page-hero { min-height: auto; }
-.legal-hero .page-hero-arch { height: min(44vh, 420px); aspect-ratio: auto; }
 
 /* ── Shared building blocks ── */
 .center { text-align: center; display: grid; justify-items: center; }
@@ -62,7 +61,7 @@
 .grid > *:hover::after { transform: scaleX(1); }
 @media (min-width: 700px) { .grid--3, .grid--4 { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 1100px) { .grid--3 { grid-template-columns: repeat(3, 1fr); } .grid--4 { grid-template-columns: repeat(4, 1fr); } }
-.cell-index { display: block; margin-bottom: 22px; font-family: var(--display); font-style: italic; font-size: 2.4rem; line-height: 1; color: var(--radha-deep); }
+.cell-index { display: block; margin-bottom: 22px; font-family: var(--display); font-style: normal; font-size: 2.4rem; line-height: 1; color: var(--radha-deep); }
 .section--night .cell-index, .section--peacock .cell-index, .section--midnight .cell-index { color: var(--gold-soft); }
 .cell-meta { font-family: var(--inscription); font-size: 0.64rem; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold-deep); margin-bottom: 12px; }
 .cell-title { font-family: var(--display); font-weight: 400; font-size: clamp(1.4rem, 2vw, 1.75rem); line-height: 1.15; margin-bottom: 12px; }
@@ -186,3 +185,35 @@ body:has(.enquire-bar) .wa-float { bottom: 92px; }
 .notfound { min-height: 100svh; display: grid; place-items: center; padding: 140px var(--gutter) 80px; text-align: center; background: var(--night); color: var(--ivory); }
 .notfound > div { display: grid; justify-items: center; gap: 24px; max-width: 760px; }
 .notfound .lead { margin-inline: auto; }
+
+.page-hero:not(.page-hero--devotion)::after, .pj-open::after, .record::after, .footer::after, .directory::before {
+  content:""; position:absolute; right:-.5vw; top:82px; width:clamp(130px,19vw,345px);
+  aspect-ratio: 3 / 2; pointer-events:none; background:url('/brand/flowers.webp') top right / contain no-repeat;
+}
+.footer::after { width:clamp(100px,11vw,180px); top:-10px; opacity:.65; }
+.directory::before { top:0; width:clamp(120px,13vw,215px); opacity:.6; }
+.directory { overflow:hidden; }
+.directory-head { position:relative; }
+.footer-brand p.deva { font:500 1.4rem var(--deva); color:var(--gold-soft); }
+.enquire-bar { background:#3a0f20f7; }
+.enquire-bar .btn-row { flex-wrap:nowrap; }
+@media (max-width:760px) {
+  .pj-open::after, .record::after { top:68px; }
+  .page-hero .crumbs { max-width:80%; }
+  .page-hero .btn { padding:12px 16px; font-size:.84rem; min-height:45px; }
+  .page-hero .btn-row { gap:10px; }
+  .enquire-bar .container { justify-content:center; padding-block:8px; }
+  .enquire-bar p { display:none; }
+  .enquire-bar .btn-row { width:100%; }
+  .enquire-bar .btn { flex:1; }
+  body:has(.enquire-bar) .wa-float { bottom:73px; }
+  .directory::before { width:90px; }
+}
+.page-hero:not(.page-hero--devotion)::after { top:0; width:clamp(90px,16vw,290px); z-index:1; }
+.page-hero .blessing { color:var(--gold-soft); }
+.title:lang(hi) { font:500 clamp(1.95rem,4vw,3.75rem)/1.55 var(--deva); color:var(--shyam); }
+.letter { display:grid; gap:30px; }
+.letter > p:not(.blessing) { font-size:clamp(1.02rem,1.5vw,1.23rem); color:var(--muted); }
+.letter p a { color:var(--shyam); text-decoration:underline; text-underline-offset:4px; }
+.letter blockquote { padding:40px 18px; border-block:1px solid var(--line); text-align:center; font:500 clamp(2rem,4vw,3.5rem)/1.18 var(--display); color:var(--shyam); }
+.letter cite { display:block; margin-top:20px; font:500 .86rem var(--sans); color:var(--muted); }
