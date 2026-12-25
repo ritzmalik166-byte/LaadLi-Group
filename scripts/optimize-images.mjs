@@ -22,7 +22,7 @@ const IMAGES = {
   "radhavan": { src: "laadli/radhavan-card.jpg", crop: [0, 0, 1, 0.8] },
   "heights": { src: "laadli/heights-card.jpg", crop: [0, 0, 1, 0.86] },
   "amenity-golf": { src: "laadli/amenity-golf.jpg" },
-  "amenity-gaushala": { src: "laadli/amenity-gaushala.jpg" },
+  "amenity-gaushala": { src: "laadli/Laadli-Website-Images-Home-Page-440-728px-1.jpg" },
   "amenity-meditation": { src: "laadli/amenity-meditation.jpg" },
   "amenity-gym": { src: "laadli/amenity-gym.jpg" },
   "amenity-resort": { src: "laadli/amenity-resort.jpg" },

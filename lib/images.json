@@ -80,14 +80,12 @@
     "color": "#687808"
   },
   "amenity-gaushala": {
-    "w": 880,
-    "h": 1100,
+    "w": 440,
+    "h": 728,
     "widths": [
-      480,
-      800,
-      880
+      440
     ],
-    "color": "#684828"
+    "color": "#181808"
   },
   "amenity-meditation": {
     "w": 880,

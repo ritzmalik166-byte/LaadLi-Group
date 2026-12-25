@@ -26,8 +26,9 @@ export default function Hero({ slides }: { slides: Slide[] }) {
       <section className={`hero${project ? " hero--project" : ""}`} id="opening" aria-label="Laadli Group" aria-roledescription="carousel">
         <div className="hero-landscape">
           <picture>
-            <source media="(max-width: 760px)" srcSet="/brand/shri-radha-mobile.webp" />
-            <img src="/brand/shri-radha.webp" alt="Shri Radha Rani Ji holding a lotus beside the Yamuna, with Vrindavan’s temples in the distance" width={1774} height={887} fetchPriority="high" />
+            <source media="(max-width: 760px)" srcSet="/brand/shri-radha-hero-828.webp" width={828} height={1200} />
+            <source media="(max-width: 1050px)" srcSet="/brand/shri-radha-hero-1280.webp" width={1280} height={960} />
+            <img src="/brand/shri-radha-hero-1920.webp" alt="Shri Radha Rani Ji seated on the ghat beside the Yamuna at sunset, among roses and lotuses" width={1920} height={1080} fetchPriority="high" />
           </picture>
           {project && <Picture key={project.slug} priority name={project.image} alt={project.name + " — artist’s impression"} className="hero-property" />}
         </div>
