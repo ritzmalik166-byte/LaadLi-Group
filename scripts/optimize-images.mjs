@@ -12,10 +12,17 @@ const OUT = path.join(root, "public", "images");
 const WIDTHS = [480, 800, 1200, 1600, 2400];
 
 // name → source file (+ optional crop as fractions of the source: left, top, width, height)
+// or `sizes`: ready-made files of one picture, smallest first, each encoded at its own width.
 const IMAGES = {
   // Official Laadli Group assets
   "radha-krishna": { src: "laadli/radha-krishna.png" },
   "radha-krishna-kadamba": { src: "laadli/radha-krishna-kadamba.jpg" },
+  "radha-krishna-mandir": { sizes: ["laadli/Laadli-Website-Images-Home-Page-360-360px-1.jpg", "laadli/Laadli-Website-Images-Home-Page-720-720px-1.jpg", "laadli/Laadli-Website-Images-Home-Page-900-900px-1.jpg"] },
+  "radha-calf": { sizes: ["laadli/Laadli-Website-Images-Home-Page-347-573px-01.jpg", "laadli/Laadli-Website-Images-Home-Page-426-704px-01.jpg", "laadli/Laadli-Website-Images-Home-Page-440-728px-01.jpg"] },
+  // Testimonials backdrop: one crop per breakpoint
+  "radha-peacock-wide": { sizes: ["laadli/Laadli-Website-Images-Home-Page-1600-900px-1.jpg"] },
+  "radha-peacock-mid": { sizes: ["laadli/Laadli-Website-Images-Home-Page-1200-800px-1.jpg"] },
+  "radha-peacock-small": { sizes: ["laadli/Laadli-Website-Images-Home-Page-800-600px-1.jpg"] },
   "peacock": { src: "laadli/peacock.jpg" },
   "govindvan": { src: "laadli/govindvan-card.jpg", crop: [0, 0, 1, 0.8] },
   "shyamavan": { src: "laadli/shyamavan-card.jpg", crop: [0, 0, 1, 0.8] },
@@ -62,7 +69,7 @@ fs.mkdirSync(OUT, { recursive: true });
 const manifest = {};
 
 for (const [name, cfg] of Object.entries(IMAGES)) {
-  const file = path.join(SRC, cfg.src);
+  const file = path.join(SRC, cfg.src ?? cfg.sizes.at(-1));
   let base = sharp(file).rotate();
   const meta = await base.metadata();
   let w = meta.width, h = meta.height;
@@ -73,10 +80,19 @@ for (const [name, cfg] of Object.entries(IMAGES)) {
     w = region.width; h = region.height;
   }
   const buf = await base.toBuffer();
-  const widths = WIDTHS.filter((x) => x < w);
-  if (w <= 2400) widths.push(w); // include the native width when it is not oversized
-  for (const x of widths) {
-    await sharp(buf).resize({ width: x }).webp({ quality: x >= 1600 ? 72 : 76, effort: 5 }).toFile(path.join(OUT, `${name}-${x}.webp`));
+  const sources = new Map(); // width → input
+  if (cfg.sizes) {
+    for (const s of cfg.sizes) {
+      const f = path.join(SRC, s);
+      sources.set((await sharp(f).metadata()).width, f);
+    }
+  } else {
+    for (const x of WIDTHS) if (x < w) sources.set(x, buf);
+    if (w <= 2400) sources.set(w, buf); // include the native width when it is not oversized
+  }
+  const widths = [...sources.keys()];
+  for (const [x, input] of sources) {
+    await sharp(input).resize({ width: x }).webp({ quality: x >= 1600 ? 72 : 76, effort: 5 }).toFile(path.join(OUT, `${name}-${x}.webp`));
   }
   const { dominant } = await sharp(buf).stats();
   const hex = "#" + [dominant.r, dominant.g, dominant.b].map((v) => v.toString(16).padStart(2, "0")).join("");

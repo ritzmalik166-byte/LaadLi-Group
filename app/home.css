@@ -97,13 +97,10 @@
 .philosophy-text .body { margin-bottom: 16px; }
 .philosophy-text .link-arrow { margin-top: 22px; }
 .philosophy-media { position: relative; }
-.philosophy-main .frame { aspect-ratio: 4 / 3.3; border-radius: 4px; }
-.philosophy-detail { position: absolute; right: -2%; bottom: -14%; width: 38%; }
-.philosophy-detail .frame { aspect-ratio: 3 / 4.2; border: 8px solid var(--ivory); }
+.philosophy-main .frame { aspect-ratio: 1; border-radius: 4px; }
 @media (min-width: 1024px) {
   .philosophy-grid { grid-template-columns: 0.9fr 1.1fr; gap: clamp(64px, 8vw, 140px); align-items: center; }
 }
-@media (max-width: 700px) { .philosophy-detail { position: relative; width: 56%; margin: -18% 0 0 auto; right: auto; bottom: auto; } }
 
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); margin-top: clamp(100px, 12vw, 180px); border-top: 1px solid var(--line); }
 .stat { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 10px; padding: 30px 20px 30px 0; border-bottom: 1px solid var(--line); }
@@ -215,7 +212,7 @@
 
 /* ── VI. Story & values ── */
 .story-grid { display: grid; gap: 56px; }
-.story-media .frame { aspect-ratio: 4 / 5; max-width: 520px; }
+.story-media .frame { aspect-ratio: 440 / 728; max-width: 440px; }
 .story-text .title { margin-bottom: 26px; }
 .story-text .lead { margin-bottom: 18px; }
 .story-text .btn-row { margin-top: 34px; }
@@ -228,6 +225,9 @@
 @media (min-width: 900px) { .values { grid-template-columns: repeat(5, 1fr); } }
 
 /* ── VII. Testimonials ── */
+.tm-section { position: relative; overflow: hidden; }
+.tm-section > .container { position: relative; }
+.tm-backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 60%; opacity: 0.05; pointer-events: none; }
 .tm-wrap { display: grid; gap: 48px; }
 @media (min-width: 1024px) { .tm-wrap { grid-template-columns: 0.72fr 1.28fr; gap: clamp(56px, 8vw, 128px); } }
 .tm { touch-action: pan-y; }

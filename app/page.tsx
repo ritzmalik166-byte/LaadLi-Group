@@ -37,15 +37,8 @@ export default function HomePage() {
           <div className="philosophy-media">
             <figure className="philosophy-main">
               <div className="frame frame--parallax" data-clip="center">
-                <Picture name="township-aerial" alt="Aerial view of a Laadli Group community at dusk, with tree-lined avenues around a central pool" sizes="(min-width: 1024px) 40vw, 92vw" parallax={9} />
-                <span className="frame-note">Artist&rsquo;s impression</span>
+                <Picture name="radha-krishna-mandir" alt="Shri Radha and Shri Krishna seated on marble steps in a flower garden, with a white temple behind them at sunset" sizes="(min-width: 1024px) 40vw, 92vw" parallax={9} />
               </div>
-            </figure>
-            <figure className="philosophy-detail" data-drift="-18">
-              <div className="frame frame--arch" data-clip="arch">
-                <Picture name="kadamba" alt="A kadamba tree in flower" sizes="(min-width: 1024px) 16vw, 40vw" />
-              </div>
-              <figcaption className="caption">Kadamba in bloom — the tree of Krishna&rsquo;s pastimes.</figcaption>
             </figure>
           </div>
         </div>
@@ -132,7 +125,7 @@ export default function HomePage() {
         <div className="container story-grid">
           <figure className="story-media">
             <div className="frame frame--arch" data-clip="arch">
-              <Picture name="radha-krishna" alt="Shri Radha and Shri Krishna with a calf" sizes="(min-width: 1024px) 34vw, 80vw" />
+              <Picture name="radha-calf" alt="Shri Radha Rani Ji caressing a white calf beside a river" sizes="(min-width: 520px) 440px, 90vw" />
             </div>
             <figcaption className="caption">Devotional artwork.</figcaption>
           </figure>
@@ -160,7 +153,12 @@ export default function HomePage() {
       </section>
 
       {/* ── VII. Testimonials ── */}
-      <section className="section section--rose" id="testimonials">
+      <section className="section section--rose tm-section" id="testimonials">
+        <picture className="tm-backdrop" aria-hidden>
+          <source media="(max-width: 760px)" srcSet="/images/radha-peacock-small-800.webp" />
+          <source media="(max-width: 1200px)" srcSet="/images/radha-peacock-mid-1200.webp" />
+          <img src="/images/radha-peacock-wide-1600.webp" alt="" width={1600} height={900} loading="lazy" decoding="async" />
+        </picture>
         <div className="container tm-wrap">
           <div>
             <p className="eyebrow" data-reveal><span>06</span>Testimonials</p>

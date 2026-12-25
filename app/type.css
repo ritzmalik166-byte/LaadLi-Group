@@ -25,7 +25,6 @@ body { font-size: 1rem; line-height: 1.6; letter-spacing: -0.005em; }
 .statement--xl { font-size: clamp(1.75rem, 3.3vw, 3.2rem); max-width: 28ch; }
 .philosophy { background: linear-gradient(var(--ivory), var(--parchment)); }
 .philosophy-main .frame { border-radius: 2px; }
-.philosophy-detail .frame { border-width: 6px; }
 
 /* Stats as a bordered band */
 .stats { margin-top: clamp(80px, 9vw, 140px); border: 1px solid var(--line); background: var(--ivory); }

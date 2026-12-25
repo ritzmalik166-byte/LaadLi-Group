@@ -20,6 +20,50 @@
     ],
     "color": "#483818"
   },
+  "radha-krishna-mandir": {
+    "w": 900,
+    "h": 900,
+    "widths": [
+      360,
+      720,
+      900
+    ],
+    "color": "#b8a8a8"
+  },
+  "radha-calf": {
+    "w": 440,
+    "h": 728,
+    "widths": [
+      347,
+      426,
+      440
+    ],
+    "color": "#080808"
+  },
+  "radha-peacock-wide": {
+    "w": 1600,
+    "h": 900,
+    "widths": [
+      1600
+    ],
+    "color": "#e8d8c8"
+  },
+  "radha-peacock-mid": {
+    "w": 1200,
+    "h": 800,
+    "widths": [
+      1200
+    ],
+    "color": "#e8d8c8"
+  },
+  "radha-peacock-small": {
+    "w": 800,
+    "h": 600,
+    "widths": [
+      800
+    ],
+    "color": "#e8d8c8"
+  },
   "peacock": {
     "w": 800,
     "h": 1200,
